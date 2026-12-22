@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The parent group doc. Firestore charges one read for this per request,
+    // and reuses it when a rule calls it more than once.
+    function groupData(householdId) {
+      return get(/databases/$(database)/documents/households/$(householdId)).data;
+    }
+
+    function isMember(householdId) {
+      return signedIn() && request.auth.uid in groupData(householdId).memberIds;
+    }
+
+    // Read-only for everyone when closed (archived), or locked because its
+    // creator went over the free plan's limit without CSpend Plus
+    function isOpen(householdId) {
+      let group = groupData(householdId);
+      return group.get('archived', false) == false && group.get('locked', false) == false;
+    }
+
+    function canWrite(householdId) {
+      return isMember(householdId) && isOpen(householdId);
+    }
+
+    // CSpend Plus status, written only by Cloud Functions after checking with
+    // Google Play. Each user can read their own.
+    match /users/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // App settings you change in the Firebase console (e.g. config/plans, the
+    // free-plan switch). Readable by signed-in users, never writable by the app.
+    match /config/{docId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // Which account owns which Play purchase. Cloud Functions only.
+    match /playTokens/{tokenHash} {
+      allow read, write: if false;
+    }
+
+    match /households/{householdId} {
+
+      // Members can read their household. This also authorizes the client's
+      // `whereArrayContains("memberIds", uid)` query.
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+
+      // Creating, closing and reopening go through Cloud Functions, which
+      // enforce the free plan's limit (rules can't count a user's groups).
+      allow create: if false;
+
+      // Members may only rename the group or change a trip's currency, and only
+      // while it's open. Everything else (members, invite code, owner, type,
+      // closed/locked) is managed by Cloud Functions.
+      allow update: if isMember(householdId)
+        && resource.data.get('archived', false) == false
+        && resource.data.get('locked', false) == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'currencySymbol', 'showBalances'])
+        && request.resource.data.get('showBalances', false) is bool
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60;
+
+      // Deletion only happens server-side when the last member leaves.
+      allow delete: if false;
+
+      // App members' docs are written by Cloud Functions (create and join).
+      // Guests (people without the app, IDs starting "g_") can be added,
+      // renamed and removed by any member while the group is open. A guest
+      // has no access to anything: they only appear in the group's numbers.
+      match /members/{memberId} {
+        allow read: if isMember(householdId);
+        allow create, update: if canWrite(householdId)
+          && memberId.matches('g_[A-Za-z0-9]+')
+          && request.resource.data.guest == true
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() > 0
+          && request.resource.data.displayName.size() <= 40;
+        allow delete: if canWrite(householdId)
+          && memberId.matches('g_[A-Za-z0-9]+');
+      }
+
+      match /categories/{categoryId} {
+        allow read: if isMember(householdId);
+        allow write: if canWrite(householdId);
+      }
+
+      match /expenses/{expenseId} {
+        allow read: if isMember(householdId);
+        allow write: if canWrite(householdId);
+      }
+
+      match /recurring/{recurringId} {
+        allow read: if isMember(householdId);
+        allow write: if canWrite(householdId);
+      }
+
+      match /budgets/{budgetId} {
+        allow read: if isMember(householdId);
+        allow write: if canWrite(householdId);
+      }
+    }
+  }
+}

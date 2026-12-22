@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete your CSpend account</title>
+<meta name="theme-color" content="#3f51b5">
+<style>
+  :root { --bg:#f7f7fb; --card:#ffffff; --text:#1b1b1f; --muted:#5f5f6b; --accent:#3f51b5; --on-accent:#ffffff; --danger:#b3261e; --on-danger:#ffffff; --line:#e3e3ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121216; --card:#1d1d23; --text:#e6e6ee; --muted:#a3a3b2; --accent:#9fa8da; --on-accent:#121216; --danger:#f2b8b5; --on-danger:#601410; --line:#2e2e36; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:16px; }
+  main { max-width:560px; margin:24px auto; background:var(--card); border-radius:20px; padding:28px 24px; box-shadow:0 2px 16px rgba(0,0,0,.08); }
+  h1 { font-size:24px; margin:0 0 12px; }
+  h2 { font-size:17px; margin:24px 0 8px; }
+  p, li { color:var(--muted); }
+  ul { padding-left:20px; margin:8px 0; }
+  button { width:100%; padding:14px; border:0; border-radius:14px; font:600 16px system-ui,sans-serif; cursor:pointer; margin-top:12px; }
+  button:disabled { opacity:.5; cursor:default; }
+  .primary { background:var(--accent); color:var(--on-accent); }
+  .danger { background:var(--danger); color:var(--on-danger); }
+  .box { border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-top:16px; }
+  .status { margin-top:16px; font-weight:600; color:var(--text); }
+  label { display:flex; gap:10px; align-items:flex-start; margin-top:12px; color:var(--text); }
+  a { color:var(--accent); }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Delete your CSpend account</h1>
+  <p>This deletes the Google sign-in account you use for CSpend's group features. You can also do this in the app: Group spending → Delete account.</p>
+
+  <h2>What gets deleted</h2>
+  <ul>
+    <li>Your CSpend sign-in account and your CSpend Plus record.</li>
+    <li>Any group where you're the only member, with everything in it.</li>
+    <li>Your membership in every other group.</li>
+  </ul>
+
+  <h2>What stays</h2>
+  <ul>
+    <li>In groups that continue without you, the expenses and payments you added stay, because the other members' balances depend on them. <strong>Your name is removed</strong> from them; they show as "Former member". If you created such a group, the member who joined earliest becomes its owner.</li>
+    <li>Your personal (offline) spending data is stored only on your phone and isn't affected. Uninstalling the app removes it.</li>
+    <li><strong>A CSpend Plus subscription is not cancelled automatically.</strong> Cancel it in <a href="https://play.google.com/store/account/subscriptions">Google Play subscriptions</a> first.</li>
+  </ul>
+  <p>Deletion happens right away and can't be undone.</p>
+
+  <div class="box">
+    <div id="signed-out">
+      <p>Sign in with the Google account you use in CSpend to confirm it's you.</p>
+      <button class="primary" id="sign-in">Sign in with Google</button>
+    </div>
+    <div id="signed-in" hidden>
+      <p>Signed in as <strong id="who"></strong></p>
+      <label><input type="checkbox" id="confirm"> I understand this permanently deletes my CSpend account.</label>
+      <button class="danger" id="delete" disabled>Delete my account</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+
+  <h2>Can't sign in?</h2>
+  <p>Email <a id="contact-link" href="mailto:deadropdevsupport@gmail.com?subject=Delete%20my%20CSpend%20account">deadropdevsupport@gmail.com</a> from the Google account you used in CSpend, with the subject "Delete my CSpend account". Requests are handled within 30 days.</p>
+  <p><a href="/privacy">Privacy policy</a></p>
+</main>
+
+<!-- Firebase from this site's own reserved URLs, configured for this project automatically -->
+<script src="/__/firebase/11.0.2/firebase-app-compat.js"></script>
+<script src="/__/firebase/11.0.2/firebase-auth-compat.js"></script>
+<script src="/__/firebase/11.0.2/firebase-functions-compat.js"></script>
+<script src="/__/firebase/init.js"></script>
+<script>
+  var statusEl = document.getElementById("status");
+  function show(text) { statusEl.textContent = text; }
+
+  if (typeof firebase === "undefined" || !firebase.apps.length) {
+    document.getElementById("sign-in").disabled = true;
+    show("This page couldn't load. Please use the email option below.");
+  } else {
+    var auth = firebase.auth();
+    // Same region as the app's functions (HouseholdRepository.FUNCTIONS_REGION)
+    var deleteAccount = firebase.app().functions("europe-west1").httpsCallable("deleteAccount");
+
+    auth.onAuthStateChanged(function (user) {
+      document.getElementById("signed-out").hidden = !!user;
+      document.getElementById("signed-in").hidden = !user;
+      if (user) document.getElementById("who").textContent = user.email || user.displayName || "";
+    });
+
+    document.getElementById("sign-in").addEventListener("click", function () {
+      show("");
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) {
+        if (e && e.code !== "auth/popup-closed-by-user") show("Sign-in didn't work: " + (e.message || e.code));
+      });
+    });
+
+    document.getElementById("confirm").addEventListener("change", function (e) {
+      document.getElementById("delete").disabled = !e.target.checked;
+    });
+
+    document.getElementById("delete").addEventListener("click", function () {
+      var button = document.getElementById("delete");
+      button.disabled = true;
+      show("Deleting…");
+      deleteAccount().then(function () {
+        auth.signOut();
+        document.getElementById("signed-in").hidden = true;
+        document.getElementById("signed-out").hidden = true;
+        show("Your CSpend account has been deleted.");
+      }).catch(function (e) {
+        button.disabled = false;
+        // The server asks for a fresh sign-in if this one is more than a few minutes old
+        if (e && e.details && e.details.reason === "recent_login_required") {
+          auth.signOut();
+          show("For your security, please sign in again, then delete.");
+        } else {
+          show("Something went wrong: " + (e.message || e.code) + ". Please try again, or use the email option below.");
+        }
+      });
+    });
+  }
+</script>
+</body>
+</html>

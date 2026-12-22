@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.vlad.basedspendingtracker",
+      "sha256_cert_fingerprints": [
+        "B7:95:D2:1C:56:2C:7A:DC:9E:14:77:71:7B:9D:20:F2:8E:67:A5:73:0D:3A:6C:AC:A7:4A:23:AC:5A:62:F1:95",
+        "7E:60:51:E8:A1:B3:50:56:11:04:81:DB:E9:16:2B:ED:AE:DB:D0:3C:42:9E:85:39:DA:F7:33:D4:52:84:CA:51",
+        "53:CC:A7:E8:B6:94:95:A3:73:A6:4E:7E:6B:70:ED:B3:41:44:53:3C:AC:DA:ED:B1:A5:3B:84:64:84:B9:BA:B2"
+      ]
+    }
+  }
+]

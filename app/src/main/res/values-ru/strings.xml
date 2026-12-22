@@ -1,0 +1,399 @@
+<resources>
+    <string name="app_name">CSpend</string>
+    <string name="widget_description">Бюджет и быстрый ввод расходов прямо на главном экране</string>
+    <string name="add_expense_title">Новый расход</string>
+    <string name="amount_label">Сумма</string>
+    <string name="refund_income_label">Это возврат или доход</string>
+    <string name="refund_note_positive">Сумма вернётся в бюджет</string>
+    <string name="refund_note_negative">Сумма спишется с бюджета</string>
+    <string name="category_label">Категория</string>
+    <string name="notes_optional_label">Заметка (необязательно)</string>
+    <string name="error_amount_category">Введите сумму и выберите категорию</string>
+    <string name="save_expense_button">Сохранить расход</string>
+    <string name="back_button_description">Назад</string>
+    <string name="edit_expense_title">Изменить расход</string>
+    <string name="expense_not_found">Расход не найден</string>
+    <string name="save_changes_button">Сохранить изменения</string>
+    <string name="add_recurring_title">Новый регулярный платёж</string>
+    <string name="recurring_name_label">Название (например, Netflix, аренда)</string>
+    <string name="error_fill_required_fields">Заполните все обязательные поля</string>
+    <string name="day_of_month_label">День месяца (1–31)</string>
+    <string name="day_of_month_supporting_text">Будет добавляться %1$d числа каждого месяца</string>
+    <string name="error_day_range">Введите число от 1 до 31</string>
+    <string name="save_recurring_button">Сохранить платёж</string>
+    <string name="recurring_payments_title">Регулярные платежи</string>
+    <string name="add_recurring_payment_description">Добавить регулярный платёж</string>
+    <string name="no_recurring_payments">Регулярных платежей пока нет</string>
+    <string name="tap_plus_to_add">Нажмите +, чтобы добавить</string>
+    <string name="unknown_category">Без категории</string>
+    <string name="recurring_recurs_on_day">%1$d числа каждого месяца</string>
+    <string name="delete_description">Удалить</string>
+    <string name="settings_title">Настройки</string>
+    <string name="monthly_budget_title">Бюджет на месяц</string>
+    <string name="monthly_budget_subtitle">Сколько вы готовы тратить в месяц</string>
+    <string name="new_monthly_budget_label">Новый бюджет на месяц</string>
+    <string name="error_valid_amount">Введите правильную сумму</string>
+    <string name="budget_updated_success">Бюджет обновлён</string>
+    <string name="update_budget_button">Обновить бюджет</string>
+    <string name="budget_note">Изменение бюджета не затрагивает расходы, меняется только месячный лимит.</string>
+    <string name="currency_title">Валюта</string>
+    <string name="language_title">Язык</string>
+    <string name="help_subtitle">Короткий обзор приложения</string>
+    <string name="show_tutorial_button">Показать обучение</string>
+    <string name="data_management_title">Данные</string>
+    <string name="data_management_subtitle">Удалить все расходы и регулярные платежи</string>
+    <string name="clear_all_history_button">Очистить историю</string>
+    <string name="clear_history_dialog_title">Очистить всю историю?</string>
+    <string name="clear_history_dialog_text">Будут удалены навсегда:\n• все расходы\n• все регулярные платежи\n\nБюджет и категории останутся.\n\nОтменить это нельзя.</string>
+    <string name="delete_everything_button">Удалить всё</string>
+    <string name="cancel_button">Отмена</string>
+    <string name="select_currency_title">Выберите валюту</string>
+    <string name="select_language_title">Выберите язык</string>
+    <string name="categories_header">Категории</string>
+    <string name="remaining_label">Осталось</string>
+    <string name="statistics_description">Статистика</string>
+    <string name="settings_description">Настройки</string>
+    <string name="spent_label">Потрачено</string>
+    <string name="monthly_budget_label">Бюджет на месяц</string>
+    <string name="categories_button">Категории</string>
+    <string name="recurring_button">Регулярные</string>
+    <string name="no_expenses_yet">Расходов пока нет</string>
+    <string name="collapse_description">Свернуть</string>
+    <string name="expand_description">Развернуть</string>
+    <string name="edit_button">Изменить</string>
+    <string name="delete_button">Удалить</string>
+    <string name="manage_categories_title">Категории</string>
+    <string name="add_category_description">Добавить категорию</string>
+    <string name="delete_category_dialog_title">Удалить категорию?</string>
+    <string name="delete_category_confirm_no_expenses">Удалить «%1$s»?</string>
+    <string name="set_budget_dialog_title">Бюджет: %1$s</string>
+    <string name="set_budget_dialog_subtitle">Отдельный месячный лимит для этой категории (необязательно)</string>
+    <string name="custom_category_label">Ваша категория</string>
+    <string name="default_category_label">Стандартная категория</string>
+    <string name="category_budget_per_month">Бюджет: %1$s в месяц</string>
+    <string name="save_button">Сохранить</string>
+    <string name="add_category_title">Новая категория</string>
+    <string name="create_category_subtitle">Создайте свою категорию расходов</string>
+    <string name="category_name_label">Название категории</string>
+    <string name="error_category_name">Введите название категории</string>
+    <string name="select_icon_label">Выберите значок</string>
+    <string name="preview_placeholder">Предпросмотр</string>
+    <string name="add_category_button">Добавить категорию</string>
+    <string name="statistics_title">Статистика – %1$s</string>
+    <string name="export_to_excel_description">Экспорт в Excel</string>
+    <string name="toast_opening_export">Открываем файл…</string>
+    <string name="toast_open_with">Открыть с помощью</string>
+    <string name="toast_no_csv_app">Нет приложения, которое открывает CSV</string>
+    <string name="toast_export_failed">Не удалось экспортировать</string>
+    <string name="month_summary_title">Итоги месяца</string>
+    <string name="budget_label">Бюджет</string>
+    <string name="spending_by_category_title">Расходы по категориям</string>
+    <string name="no_expenses_this_month">В этом месяце расходов нет</string>
+    <string name="quick_add_expense_title">Быстрый ввод</string>
+    <string name="error_amount_category_short">Введите сумму и выберите категорию</string>
+    <string name="skip_button">Пропустить</string>
+    <string name="next_button">Далее</string>
+    <string name="get_started_button">Начать</string>
+
+    <plurals name="expense_count">
+        <item quantity="one">%d расход</item>
+        <item quantity="few">%d расхода</item>
+        <item quantity="many">%d расходов</item>
+        <item quantity="other">%d расхода</item>
+    </plurals>
+    <plurals name="expense_count_delete_warning">
+        <item quantity="one">Удалить «%1$s»?\n\nВместе с ней удалится %2$d расход.</item>
+        <item quantity="few">Удалить «%1$s»?\n\nВместе с ней удалятся %2$d расхода.</item>
+        <item quantity="many">Удалить «%1$s»?\n\nВместе с ней удалятся %2$d расходов.</item>
+        <item quantity="other">Удалить «%1$s»?\n\nВместе с ней удалятся %2$d расхода.</item>
+    </plurals>
+
+    <!-- Group spending -->
+    <string name="group_spending_title">Общие расходы</string>
+    <string name="group_entry_subtitle">Общие расходы с семьёй, соседями по квартире или друзьями в поездке. Все видят одни и те же траты и кто за что платил.</string>
+    <string name="group_sign_in_prompt">Войдите через Google, чтобы создать группу или вступить в неё</string>
+    <string name="your_groups_header">Ваши группы</string>
+    <string name="no_groups_title">Групп пока нет</string>
+    <string name="no_groups_hint">Создайте группу для дома, поездки или любого общего дела. Или вступите в группу друга по его коду приглашения.</string>
+    <string name="join_with_code_button">Вступить по коду</string>
+    <string name="group_created_by_you">Создана вами</string>
+    <plurals name="group_member_count">
+        <item quantity="one">%d участник</item>
+        <item quantity="few">%d участника</item>
+        <item quantity="many">%d участников</item>
+        <item quantity="other">%d участника</item>
+    </plurals>
+    <string name="sign_in_with_google">Войти через Google</string>
+    <string name="sign_out_button">Выйти</string>
+    <string name="signed_in_as">Вы вошли как %1$s</string>
+    <string name="account_title">Аккаунт</string>
+    <string name="create_group_title">Новая группа</string>
+    <string name="create_group_button">Создать группу</string>
+    <string name="join_group_title">Вступить в группу</string>
+    <string name="join_group_button">Вступить</string>
+    <string name="group_name_label">Название группы</string>
+    <string name="group_name_title">Название группы</string>
+    <string name="group_name_subtitle">Его видят все участники</string>
+    <string name="error_group_name">Введите название группы</string>
+    <string name="invite_code_label">Код приглашения</string>
+    <string name="error_invite_code">Код состоит из 6 букв или цифр</string>
+    <string name="group_settings_title">Настройки группы</string>
+    <string name="group_budget_subtitle">Общий лимит расходов группы на месяц</string>
+    <string name="invite_members_subtitle">Отправьте этот код, чтобы другие могли вступить в группу</string>
+    <string name="copy_code_button">Копировать</string>
+    <string name="share_invite_button">Поделиться</string>
+    <string name="invite_code_copied">Код скопирован</string>
+    <string name="invite_share_text">Вступай в мою группу «%1$s» в CSpend: %2$s\n(или введи код %3$s в разделе «Общие расходы»)</string>
+    <string name="rename_button">Переименовать</string>
+    <string name="members_header">Участники</string>
+    <string name="members_count_header">Участники (%1$d)</string>
+    <string name="member_you">%1$s (вы)</string>
+    <string name="member_share">Доля: %1$s</string>
+    <string name="balance_gets_back">К получению: %1$s</string>
+    <string name="balance_owes">К оплате: %1$s</string>
+    <string name="balance_settled">В расчёте</string>
+    <string name="paid_by_label">Кто платил</string>
+    <string name="paid_by_name">Кто платил: %1$s</string>
+    <string name="add_group_expense_title">Новый общий расход</string>
+    <string name="spending_by_member_title">Расходы по участникам</string>
+    <string name="delete_recurring_dialog_title">Удалить регулярный платёж?</string>
+    <string name="delete_recurring_dialog_text">Удалить регулярный платёж «%1$s»? Он перестанет добавляться для всей группы. Уже добавленные расходы останутся.</string>
+    <string name="clear_group_history_dialog_text">Все расходы и регулярные платежи группы будут удалены навсегда, у всех участников.\n\nГруппа, участники, категории и бюджет останутся.\n\nОтменить это нельзя.</string>
+    <string name="leave_group_button">Выйти из группы</string>
+    <string name="leave_button">Выйти</string>
+    <string name="leave_group_dialog_title">Выйти из группы?</string>
+    <string name="leave_group_dialog_text">Вы больше не увидите расходы этой группы. Если в ней никого не останется, группа и всё в ней будут удалены навсегда.</string>
+
+    <!-- Default category names (stored in English, translated on screen) -->
+    <string name="cat_house">Дом</string>
+    <string name="cat_healthcare">Здоровье</string>
+    <string name="cat_groceries">Продукты</string>
+    <string name="cat_hobbies">Хобби</string>
+    <string name="cat_bars_restaurants">Бары и рестораны</string>
+    <string name="cat_entertainment">Развлечения</string>
+
+    <!-- Widget and settings -->
+    <string name="widget_budget_line">Бюджет: %1$s</string>
+    <string name="language_system_default">Как в системе</string>
+
+    <!-- Dashboard: spending against a category's own budget -->
+    <string name="amount_of_budget">%1$s из %2$s</string>
+
+    <!-- Trips, settle up, closing groups -->
+    <string name="trip_total_label">Всего за поездку</string>
+    <string name="settle_up_title">Расчёт</string>
+    <string name="group_closed_banner">Группа закрыта. Всё можно посмотреть, но ничего нельзя изменить.</string>
+    <string name="group_type_household">Дом</string>
+    <string name="group_type_trip">Поездка</string>
+    <string name="group_type_household_hint">Бюджет на месяц, регулярные платежи и балансы, которые обнуляются каждый месяц. Для семьи или соседей по квартире.</string>
+    <string name="group_type_trip_hint">Один общий итог и балансы на всю поездку, а в конце расчёт и закрытие. Для поездок, мероприятий и разовых дел.</string>
+    <string name="settle_payments_header">Переводы между участниками</string>
+    <string name="transfer_paid_to">Перевод: %1$s → %2$s</string>
+    <string name="settle_suggested_header">Кому сколько перевести</string>
+    <string name="settle_needs_members">Пригласите ещё хотя бы одного человека, чтобы делить расходы.</string>
+    <string name="settle_explainer">Минимум переводов, чтобы все были в расчёте. Отмечайте каждый, когда деньги переданы.</string>
+    <string name="settle_balances_header">Балансы</string>
+    <string name="settle_confirm_title">Отметить как оплаченное?</string>
+    <string name="settle_confirm_text">Записать перевод %1$s → %2$s на %3$s? Балансы обновятся у всех.</string>
+    <string name="settle_mark_paid">Отметить оплату</string>
+    <string name="settle_pays">переводит</string>
+    <string name="settle_all_settled">Все в расчёте</string>
+    <string name="closed_groups_header">Закрытые</string>
+    <string name="close_group_title">Закрыть группу</string>
+    <string name="close_group_subtitle">Когда поездка или мероприятие закончились. Все по-прежнему видят группу и кто кому должен, но добавлять и менять ничего нельзя. Группу можно открыть снова.</string>
+    <string name="close_group_button">Закрыть группу</string>
+    <string name="close_group_dialog_title">Закрыть группу?</string>
+    <string name="close_group_dialog_text">Она станет доступна только для просмотра и переместится в «Закрытые». Если кто-то ещё должен, сначала рассчитайтесь.</string>
+    <string name="reopen_group_title">Открыть группу снова</string>
+    <string name="reopen_group_subtitle">Группа закрыта. Откройте её снова, чтобы добавлять и менять расходы.</string>
+    <string name="reopen_group_button">Открыть снова</string>
+    <string name="cat_food_drinks">Еда и напитки</string>
+    <string name="cat_transport">Транспорт</string>
+    <string name="cat_lodging">Жильё</string>
+    <string name="cat_activities">Досуг</string>
+    <string name="cat_other">Другое</string>
+
+    <!-- CSpend Plus (subscription) -->
+    <string name="group_locked_banner">Группа приостановлена: у её создателя закончилась подписка CSpend Plus. Всё можно посмотреть, но ничего нельзя изменить.</string>
+    <string name="group_locked_banner_owner">Приостановлена: без CSpend Plus открытой может быть только одна ваша группа. Оформите Plus или закройте другую группу, чтобы снова пользоваться этой.</string>
+    <string name="group_locked_label">Приостановлена</string>
+    <string name="plus_get">Оформить CSpend Plus</string>
+    <string name="plus_title">CSpend Plus</string>
+    <string name="plus_headline">Сколько угодно групп</string>
+    <string name="plus_benefit_unlimited">Создавайте любые группы: для дома, поездок, мероприятий</string>
+    <string name="plus_benefit_members_free">Все приглашённые вступают бесплатно</string>
+    <string name="plus_benefit_first_free">Первая группа всегда бесплатна</string>
+    <string name="plus_unavailable">Подписки сейчас недоступны. Проверьте, что Google Play установлен и вы вошли в нём в аккаунт.</string>
+    <string name="plus_start_trial">Попробовать бесплатно</string>
+    <string name="plus_subscribe">Оформить подписку</string>
+    <string name="plus_fine_print_trial">Деньги спишутся только после пробного периода. Отменить можно в любой момент в Google Play.</string>
+    <string name="plus_fine_print">Продлевается автоматически. Отменить можно в любой момент в Google Play.</string>
+    <string name="plus_restore">Восстановить покупку</string>
+    <string name="plus_plan_monthly">На месяц</string>
+    <string name="plus_plan_yearly">На год</string>
+    <string name="plus_save_percent">Выгода %1$d%%</string>
+    <string name="plus_price_per_month">%1$s в месяц</string>
+    <string name="plus_price_per_year">%1$s в год</string>
+    <string name="plus_active_title">У вас CSpend Plus</string>
+    <string name="plus_renews_on">Продлится %1$s</string>
+    <string name="plus_ends_on">Закончится %1$s. Включите автопродление в Google Play, чтобы сохранить подписку.</string>
+    <string name="plus_manage">Управлять в Google Play</string>
+    <string name="plan_free_title">Бесплатный тариф</string>
+    <string name="plan_free_subtitle">1 своя группа и сколько угодно групп по приглашению</string>
+    <string name="plan_plus_subtitle">Группы без ограничений</string>
+    <string name="plus_manage_short">Управлять</string>
+    <string name="plus_upgrade">Улучшить</string>
+    <string name="plus_notice_pending">Оплата обрабатывается. CSpend Plus включится, как только Google Play её подтвердит.</string>
+    <string name="plus_notice_failed">Покупка не прошла. Попробуйте ещё раз.</string>
+    <string name="plus_notice_active">CSpend Plus включён. Спасибо, что поддерживаете CSpend!</string>
+    <string name="plus_notice_other_account">Эта подписка Google Play привязана к другому аккаунту CSpend.</string>
+    <string name="plus_notice_nothing_to_restore">В этом аккаунте Google нет подписки CSpend Plus.</string>
+    <plurals name="plus_trial_days">
+        <item quantity="one">%d день бесплатно</item>
+        <item quantity="few">%d дня бесплатно</item>
+        <item quantity="many">%d дней бесплатно</item>
+        <item quantity="other">%d дня бесплатно</item>
+    </plurals>
+
+    <!-- Deleting an account -->
+    <string name="former_member">Бывший участник</string>
+    <string name="delete_account_button">Удалить аккаунт</string>
+    <string name="delete_account_dialog_title">Удалить аккаунт?</string>
+    <string name="delete_account_dialog_text">Навсегда удалятся ваш аккаунт CSpend, ваше участие во всех группах и группы, где вы единственный участник. В остальных группах ваши расходы останутся, чтобы балансы сходились, но ваше имя будет удалено. Личные расходы на этом телефоне не пострадают.\n\nДля подтверждения нужно будет выбрать аккаунт Google.</string>
+    <string name="delete_account_plus_warning">Подписка CSpend Plus сама НЕ отменится. Сначала отмените её в Google Play.</string>
+    <string name="delete_account_confirm">Удалить</string>
+    <string name="account_deleted_notice">Ваш аккаунт CSpend удалён.</string>
+    <string name="delete_account_wrong_account">Это другой аккаунт Google, поэтому ничего не удалено. Выберите тот, которым пользуетесь в CSpend.</string>
+
+    <!-- Split between, people without the app, undo, currencies, sharing, widget groups -->
+    <string name="add_button">Добавить</string>
+    <string name="add_guest_title">Добавить человека</string>
+    <string name="add_guest_explainer">Для друзей без CSpend. Они могут платить и делить расходы и появляются в расчёте. Если позже присоединятся, смогут забрать свою историю кнопкой «Это я».</string>
+    <string name="add_person_short">Добавить</string>
+    <string name="guest_name_label">Имя</string>
+    <string name="guest_label">Гость, без приложения</string>
+    <string name="guest_claim">Это я</string>
+    <string name="guest_claim_title">Это вы, %1$s?</string>
+    <string name="guest_claim_text">Всё, что в этой группе записано на имя %1$s, станет вашим, а %1$s исчезнет из списка.</string>
+    <string name="guest_remove">Убрать</string>
+    <string name="guest_in_use">Этот человек есть в расходах или переводах, поэтому его нельзя убрать. Сначала измените или удалите их.</string>
+    <string name="more_options">Ещё</string>
+    <string name="expense_deleted">Расход удалён</string>
+    <string name="undo_button">Отменить</string>
+    <string name="split_between_label">Делим между</string>
+    <string name="split_each">По %1$s на человека</string>
+    <string name="split_error_none">Выберите хотя бы одного человека</string>
+    <string name="split_everyone">Все</string>
+    <string name="split_none">Никого</string>
+    <string name="trip_your_share_label">Ваша доля</string>
+    <string name="rate_loading">Загружаем курс на сегодня…</string>
+    <string name="rate_converted">≈ %1$s</string>
+    <string name="rate_line">1 %1$s = %2$s %3$s</string>
+    <string name="rate_date">курс на %1$s</string>
+    <string name="rate_change">Изменить</string>
+    <string name="rate_field_label">1 %1$s в %2$s</string>
+    <string name="rate_needed">Курс ещё не сохранён. Введите его или подключитесь к интернету.</string>
+    <string name="share_summary_button">Поделиться итогами</string>
+    <string name="share_summary_total">Итого: %1$s</string>
+    <string name="share_summary_payment">• %1$s → %2$s: %3$s</string>
+    <string name="share_summary_footer">Посчитано в CSpend</string>
+    <string name="quick_add_target_label">Куда добавить</string>
+    <string name="quick_add_personal">Личные</string>
+    <string name="quick_add_group_note">Платили вы.</string>
+
+    <!-- Design pass -->
+    <string name="categories_tap_hint">Нажмите на категорию, чтобы задать ей бюджет на месяц.</string>
+    <string name="settings_preferences_header">Основное</string>
+    <string name="delete_recurring_personal_text">Удалить регулярный платёж «%1$s»? Уже добавленные расходы останутся.</string>
+
+    <!-- Invite QR code -->
+    <string name="show_qr_button">Показать QR-код</string>
+    <string name="qr_scan_hint">Отсканируйте камерой любого телефона, чтобы вступить. Откроется CSpend или страница загрузки, если приложения ещё нет.</string>
+    <string name="qr_code_description">QR-код для вступления в группу</string>
+    <string name="close_button">Закрыть</string>
+
+    <!-- Currency change warning -->
+    <string name="currency_change_title">Изменить только символ?</string>
+    <string name="currency_change_text">Суммы и бюджеты останутся теми же числами, пересчёта не будет: %1$s станет %2$s. Чтобы записать покупку в другой валюте, выберите валюту рядом с суммой при добавлении.</string>
+    <string name="currency_change_anyway">Всё равно изменить</string>
+    <string name="currency_value_month">%1$s, в этом месяце</string>
+    <string name="currency_value_trip">%1$s, на всю поездку</string>
+
+    <!-- Quiet balances and the new tutorial -->
+    <string name="check_balances_button">Проверить баланс</string>
+    <string name="show_balances_title">Показывать баланс</string>
+    <string name="show_balances_caption">Кто кому должен, прямо на главном экране. Если выключено, нажмите «Проверить баланс».</string>
+    <string name="tut_welcome_title">Добро пожаловать в CSpend</string>
+    <string name="tut_welcome_body">Простой способ видеть, куда уходят деньги. Одному или вместе с другими.</string>
+    <string name="tut_add_title">Записывайте расходы</string>
+    <string name="tut_add_body">Нажмите + и введите сумму. Пара секунд, и готово.</string>
+    <string name="tut_add_tip_widget">Или прямо с виджета на главном экране</string>
+    <string name="tut_add_tip_recurring">Аренда или подписки? Сделайте их регулярными, и они будут добавляться сами</string>
+    <string name="tut_add_tip_undo">Удалили по ошибке? Нажмите «Отменить»</string>
+    <string name="tut_budget_title">Укладывайтесь в бюджет</string>
+    <string name="tut_budget_body">Задайте бюджет на месяц, и остаток всегда будет перед глазами.</string>
+    <string name="tut_budget_tip_category">Нажмите на категорию, чтобы задать ей свой лимит</string>
+    <string name="tut_budget_tip_months">Листайте вбок, чтобы посмотреть прошлые месяцы</string>
+    <string name="tut_currency_title">Любая валюта</string>
+    <string name="tut_currency_body">Платили за границей? Выберите валюту рядом с суммой.</string>
+    <string name="tut_currency_tip_rate">Курс на сегодня подставится сам</string>
+    <string name="tut_currency_tip_saved">Курс сохраняется вместе с расходом и потом не меняется</string>
+    <string name="tut_groups_title">Общие расходы</string>
+    <string name="tut_groups_body">Создайте группу для дома или поездки. Каждый записывает, сколько заплатил.</string>
+    <string name="tut_groups_tip_invite">Приглашайте ссылкой или QR-кодом</string>
+    <string name="tut_groups_tip_guests">Добавляйте друзей без приложения</string>
+    <string name="tut_groups_tip_offline">Для групп нужен бесплатный вход. Личный учёт работает и без интернета</string>
+    <string name="tut_settle_title">Расчёт</string>
+    <string name="tut_settle_body">CSpend посчитает, кто кому должен, и обойдётся минимумом переводов.</string>
+    <string name="tut_settle_tip_trips">В поездках балансы видны всегда</string>
+    <string name="tut_settle_tip_home">В домашних группах они скрыты. Нажмите «Проверить баланс», когда понадобится</string>
+
+    <!-- Currency picker -->
+    <string name="currency_search_hint">Поиск: код, название или страна</string>
+    <string name="currency_section_mine">Ваши валюты</string>
+    <string name="currency_section_popular">Популярные</string>
+    <string name="currency_section_all">Все валюты</string>
+    <string name="currency_search_none">Ничего не нашлось</string>
+    <string name="currency_no_daily_rate">Нет ежедневного курса, вводится вручную</string>
+    <string name="currency_remove">Убрать из ваших валют</string>
+    <string name="rates_attribution">Rates By Exchange Rate API</string>
+
+    <!-- CSV export -->
+    <string name="csv_report_title">Отчёт о расходах – %1$s</string>
+    <string name="csv_summary">Итоги</string>
+    <string name="csv_total_spent">Всего потрачено</string>
+    <string name="csv_expense_count">Количество расходов</string>
+    <string name="csv_percentage">Доля от общей суммы</string>
+    <string name="csv_all_expenses">Все расходы</string>
+    <string name="csv_date">Дата</string>
+    <string name="csv_notes">Заметка</string>
+
+    <!-- Add person, widget default -->
+    <string name="add_person_button">Добавить или пригласить</string>
+    <string name="add_person_invite_header">Есть CSpend? Пригласите</string>
+    <string name="add_person_guest_header">Нет приложения? Добавьте по имени</string>
+    <string name="quick_add_set_default">Сделать по умолчанию</string>
+
+    <!-- Widget: who shares a group expense -->
+    <string name="you_label">Вы</string>
+    <string name="split_summary">Делим между: %1$s</string>
+    <string name="split_more">+%1$d</string>
+
+    <!-- Dashboard: groups button -->
+    <string name="groups_button">Группы</string>
+
+    <!-- Group share in the personal budget -->
+    <string name="group_shares_category">Группы и поездки</string>
+    <string name="group_shares_your_share">ваша доля</string>
+    <string name="group_shares_no_rate">Часть сумм в другой валюте и пока не учтена. Подключитесь к интернету, чтобы пересчитать их.</string>
+    <string name="group_shares_setting_title">В личном бюджете</string>
+
+    <!-- Group spending in the personal budget: modes -->
+    <string name="share_mode_off">Не учитывать</string>
+    <string name="share_mode_share">Моя доля</string>
+    <string name="share_mode_full">Мои оплаты целиком</string>
+    <string name="share_mode_off_hint">Эта группа не влияет на личный бюджет.</string>
+    <string name="share_mode_share_hint">Ваша доля каждого расхода, кто бы ни платил. Расчёт не учитывается.</string>
+    <string name="share_mode_full_hint">Всё, что вы оплатили, целиком. Деньги, которые вы возвращаете или получаете обратно, записывайте сами: как расход или возврат.</string>
+    <string name="group_shares_you_paid">платили вы</string>
+</resources>

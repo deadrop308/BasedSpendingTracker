@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a group on CSpend</title>
+<meta property="og:title" content="Join my group on CSpend">
+<meta property="og:description" content="Track shared expenses together: who paid what, and who owes whom.">
+<meta name="theme-color" content="#3f51b5">
+<style>
+  :root { --bg:#f7f7fb; --card:#ffffff; --text:#1b1b1f; --muted:#5f5f6b; --accent:#3f51b5; --on-accent:#ffffff; --code-bg:#e8eaf6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121216; --card:#1d1d23; --text:#e6e6ee; --muted:#a3a3b2; --accent:#9fa8da; --on-accent:#121216; --code-bg:#2a2d45; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+         background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:16px; }
+  main { width:100%; max-width:420px; background:var(--card); border-radius:20px; padding:28px 24px; text-align:center;
+         box-shadow:0 2px 16px rgba(0,0,0,.08); }
+  h1 { font-size:22px; margin:0 0 8px; }
+  p { color:var(--muted); margin:0 0 20px; }
+  .code { font:700 32px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:6px; background:var(--code-bg);
+          border-radius:12px; padding:16px 8px; margin:0 0 20px; }
+  a.button { display:block; padding:14px; border-radius:14px; text-decoration:none; font-weight:600; margin-bottom:12px; }
+  .primary { background:var(--accent); color:var(--on-accent); }
+  .secondary { border:1.5px solid var(--accent); color:var(--accent); }
+  .hint { font-size:13px; margin:8px 0 0; }
+  [dir="rtl"] .code { direction:ltr; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">You're invited to a group on CSpend</h1>
+  <p id="subtitle">Open the app to join, or enter this code under Group spending → Join with code.</p>
+  <div class="code" id="code">------</div>
+  <a class="button primary" id="open">Open in CSpend</a>
+  <a class="button secondary" id="store" href="https://play.google.com/store/apps/details?id=com.vlad.basedspendingtracker">Get CSpend on Google Play</a>
+  <p class="hint" id="hint">After installing, tap this link again.</p>
+</main>
+<script>
+  // The code comes from the URL (/join/ABC123). Only 6 letters/digits are accepted,
+  // so nothing else from the address ever reaches the page.
+  var PACKAGE = "com.vlad.basedspendingtracker";
+  var STORE = "https://play.google.com/store/apps/details?id=" + PACKAGE;
+  var match = location.pathname.match(/\/join\/([A-Za-z0-9]{6})\/?$/);
+  var code = match ? match[1].toUpperCase() : null;
+
+  var strings = {
+    en: { title: "You're invited to a group on CSpend", subtitle: "Open the app to join, or enter this code under Group spending → Join with code.", open: "Open in CSpend", store: "Get CSpend on Google Play", hint: "After installing, tap this link again.", bad: "This invite link isn't valid. Ask for a new one." },
+    he: { title: "הוזמנת לקבוצה ב-CSpend", subtitle: "פתחו את האפליקציה כדי להצטרף, או הזינו את הקוד ב\"הוצאות משותפות\" ← \"הצטרפות עם קוד\".", open: "פתיחה ב-CSpend", store: "הורדת CSpend מ-Google Play", hint: "אחרי ההתקנה, לחצו שוב על הקישור.", bad: "קישור ההזמנה לא תקין. בקשו קישור חדש." },
+    ru: { title: "Вас пригласили в группу в CSpend", subtitle: "Откройте приложение, чтобы вступить, или введите код в разделе «Общие расходы» → «Вступить по коду».", open: "Открыть в CSpend", store: "Скачать CSpend в Google Play", hint: "После установки нажмите на ссылку ещё раз.", bad: "Ссылка-приглашение недействительна. Попросите новую." },
+    es: { title: "Te invitaron a un grupo en CSpend", subtitle: "Abre la app para unirte, o ingresa este código en Gastos en grupo → Unirme con un código.", open: "Abrir en CSpend", store: "Descargar CSpend en Google Play", hint: "Después de instalarla, vuelve a tocar este enlace.", bad: "Este enlace de invitación no es válido. Pide uno nuevo." }
+  };
+  var lang = (navigator.language || "en").slice(0, 2).toLowerCase();
+  if (lang === "iw") lang = "he";
+  var t = strings[lang] || strings.en;
+  if (lang === "he") { document.documentElement.dir = "rtl"; document.documentElement.lang = "he"; }
+
+  document.getElementById("title").textContent = t.title;
+  document.getElementById("store").textContent = t.store;
+  document.getElementById("hint").textContent = t.hint;
+  var open = document.getElementById("open");
+  open.textContent = t.open;
+
+  if (code) {
+    document.getElementById("subtitle").textContent = t.subtitle;
+    document.getElementById("code").textContent = code;
+    // Android intent URL: opens the app through its cspend:// filter, or the
+    // Play Store if the app isn't installed
+    open.href = "intent://join/" + code + "#Intent;scheme=cspend;package=" + PACKAGE +
+      ";S.browser_fallback_url=" + encodeURIComponent(STORE) + ";end";
+  } else {
+    document.getElementById("subtitle").textContent = t.bad;
+    document.getElementById("code").style.display = "none";
+    open.style.display = "none";
+  }
+</script>
+</body>
+</html>

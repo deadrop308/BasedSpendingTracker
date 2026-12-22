@@ -1,0 +1,32 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.kotlin
+# Signing keys and release outputs must never be committed
+*.jks
+*.keystore
+/app/release/
+
+# Firebase config / local cache (keep API keys out of the repo)
+google-services.json
+.firebase/
+
+# Other secrets
+.env
+.env.*
+*.p12
+*.pem
+keystore.properties
+*service-account*.json

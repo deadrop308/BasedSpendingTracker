@@ -1,0 +1,395 @@
+<resources>
+    <string name="app_name">CSpend</string>
+    <string name="widget_description">Mira tu presupuesto y agrega gastos desde la pantalla de inicio</string>
+    <string name="add_expense_title">Agregar gasto</string>
+    <string name="amount_label">Monto</string>
+    <string name="refund_income_label">Es un reembolso o un ingreso</string>
+    <string name="refund_note_positive">Este monto vuelve a tu presupuesto</string>
+    <string name="refund_note_negative">Este monto se descuenta de tu presupuesto</string>
+    <string name="category_label">Categoría</string>
+    <string name="notes_optional_label">Notas (opcional)</string>
+    <string name="error_amount_category">Ingresa un monto válido y elige una categoría</string>
+    <string name="save_expense_button">Guardar gasto</string>
+    <string name="back_button_description">Atrás</string>
+    <string name="edit_expense_title">Editar gasto</string>
+    <string name="expense_not_found">No se encontró el gasto</string>
+    <string name="save_changes_button">Guardar cambios</string>
+    <string name="add_recurring_title">Agregar pago recurrente</string>
+    <string name="recurring_name_label">Nombre (p. ej. Netflix, alquiler)</string>
+    <string name="error_fill_required_fields">Completa todos los campos obligatorios</string>
+    <string name="day_of_month_label">Día del mes (1–31)</string>
+    <string name="day_of_month_supporting_text">Se agregará solo el día %1$d de cada mes</string>
+    <string name="error_day_range">Ingresa un día entre 1 y 31</string>
+    <string name="save_recurring_button">Guardar pago recurrente</string>
+    <string name="recurring_payments_title">Pagos recurrentes</string>
+    <string name="add_recurring_payment_description">Agregar pago recurrente</string>
+    <string name="no_recurring_payments">Todavía no hay pagos recurrentes</string>
+    <string name="tap_plus_to_add">Toca + para agregar uno</string>
+    <string name="unknown_category">Sin categoría</string>
+    <string name="recurring_recurs_on_day">Se repite el día %1$d de cada mes</string>
+    <string name="delete_description">Eliminar</string>
+    <string name="settings_title">Configuración</string>
+    <string name="monthly_budget_title">Presupuesto mensual</string>
+    <string name="monthly_budget_subtitle">Cuánto quieres gastar cada mes</string>
+    <string name="new_monthly_budget_label">Nuevo presupuesto mensual</string>
+    <string name="error_valid_amount">Ingresa un monto válido</string>
+    <string name="budget_updated_success">Presupuesto actualizado</string>
+    <string name="update_budget_button">Actualizar presupuesto</string>
+    <string name="budget_note">Cambiar el presupuesto no modifica ningún gasto. Solo cambia tu límite mensual.</string>
+    <string name="currency_title">Moneda</string>
+    <string name="language_title">Idioma</string>
+    <string name="help_subtitle">Un recorrido rápido por la app</string>
+    <string name="show_tutorial_button">Ver el tutorial</string>
+    <string name="data_management_title">Datos</string>
+    <string name="data_management_subtitle">Eliminar todos los gastos y pagos recurrentes</string>
+    <string name="clear_all_history_button">Borrar todo el historial</string>
+    <string name="clear_history_dialog_title">¿Borrar todo el historial?</string>
+    <string name="clear_history_dialog_text">Se eliminarán para siempre:\n• Todos los gastos\n• Todos los pagos recurrentes\n\nTu presupuesto y tus categorías se mantienen.\n\nEsto no se puede deshacer.</string>
+    <string name="delete_everything_button">Eliminar todo</string>
+    <string name="cancel_button">Cancelar</string>
+    <string name="select_currency_title">Elige una moneda</string>
+    <string name="select_language_title">Elige un idioma</string>
+    <string name="categories_header">Categorías</string>
+    <string name="remaining_label">Disponible</string>
+    <string name="statistics_description">Estadísticas</string>
+    <string name="settings_description">Configuración</string>
+    <string name="spent_label">Gastado</string>
+    <string name="monthly_budget_label">Presupuesto mensual</string>
+    <string name="categories_button">Categorías</string>
+    <string name="recurring_button">Recurrentes</string>
+    <string name="no_expenses_yet">Todavía no hay gastos</string>
+    <string name="collapse_description">Contraer</string>
+    <string name="expand_description">Expandir</string>
+    <string name="edit_button">Editar</string>
+    <string name="delete_button">Eliminar</string>
+    <string name="manage_categories_title">Administrar categorías</string>
+    <string name="add_category_description">Agregar categoría</string>
+    <string name="delete_category_dialog_title">¿Eliminar la categoría?</string>
+    <string name="delete_category_confirm_no_expenses">¿Eliminar \"%1$s\"?</string>
+    <string name="set_budget_dialog_title">Presupuesto de %1$s</string>
+    <string name="set_budget_dialog_subtitle">Un límite mensual solo para esta categoría (opcional)</string>
+    <string name="custom_category_label">Creada por ti</string>
+    <string name="default_category_label">Incluida en la app</string>
+    <string name="category_budget_per_month">Presupuesto: %1$s al mes</string>
+    <string name="save_button">Guardar</string>
+    <string name="add_category_title">Agregar categoría</string>
+    <string name="create_category_subtitle">Crea tu propia categoría de gastos</string>
+    <string name="category_name_label">Nombre de la categoría</string>
+    <string name="error_category_name">Ingresa un nombre para la categoría</string>
+    <string name="select_icon_label">Elige un ícono</string>
+    <string name="preview_placeholder">Vista previa</string>
+    <string name="add_category_button">Agregar categoría</string>
+    <string name="statistics_title">Estadísticas – %1$s</string>
+    <string name="export_to_excel_description">Exportar a Excel</string>
+    <string name="toast_opening_export">Abriendo el archivo exportado…</string>
+    <string name="toast_open_with">Abrir con</string>
+    <string name="toast_no_csv_app">No hay ninguna app para abrir archivos CSV</string>
+    <string name="toast_export_failed">No se pudo exportar</string>
+    <string name="month_summary_title">Resumen del mes</string>
+    <string name="budget_label">Presupuesto</string>
+    <string name="spending_by_category_title">Gastos por categoría</string>
+    <string name="no_expenses_this_month">No hay gastos este mes</string>
+    <string name="quick_add_expense_title">Agregar rápido</string>
+    <string name="error_amount_category_short">Ingresa un monto y elige una categoría</string>
+    <string name="skip_button">Omitir</string>
+    <string name="next_button">Siguiente</string>
+    <string name="get_started_button">Comenzar</string>
+
+    <plurals name="expense_count">
+        <item quantity="one">%d gasto</item>
+        <item quantity="many">%d gastos</item>
+        <item quantity="other">%d gastos</item>
+    </plurals>
+    <plurals name="expense_count_delete_warning">
+        <item quantity="one">¿Eliminar \"%1$s\"?\n\nTambién se eliminará su %2$d gasto.</item>
+        <item quantity="many">¿Eliminar \"%1$s\"?\n\nTambién se eliminarán sus %2$d gastos.</item>
+        <item quantity="other">¿Eliminar \"%1$s\"?\n\nTambién se eliminarán sus %2$d gastos.</item>
+    </plurals>
+
+    <!-- Group spending -->
+    <string name="group_spending_title">Gastos en grupo</string>
+    <string name="group_entry_subtitle">Lleva los gastos compartidos con tu familia, tus compañeros de casa o tus amigos de viaje. Todos ven los mismos gastos y quién pagó qué.</string>
+    <string name="group_sign_in_prompt">Inicia sesión con Google para crear un grupo o unirte a uno</string>
+    <string name="your_groups_header">Tus grupos</string>
+    <string name="no_groups_title">Todavía no tienes grupos</string>
+    <string name="no_groups_hint">Crea un grupo para tu casa, un viaje o cualquier actividad compartida, o únete al grupo de un amigo con su código de invitación.</string>
+    <string name="join_with_code_button">Unirme con un código</string>
+    <string name="group_created_by_you">Lo creaste tú</string>
+    <plurals name="group_member_count">
+        <item quantity="one">%d miembro</item>
+        <item quantity="many">%d miembros</item>
+        <item quantity="other">%d miembros</item>
+    </plurals>
+    <string name="sign_in_with_google">Iniciar sesión con Google</string>
+    <string name="sign_out_button">Cerrar sesión</string>
+    <string name="signed_in_as">Sesión iniciada como %1$s</string>
+    <string name="account_title">Cuenta</string>
+    <string name="create_group_title">Crear un grupo</string>
+    <string name="create_group_button">Crear grupo</string>
+    <string name="join_group_title">Unirme a un grupo</string>
+    <string name="join_group_button">Unirme</string>
+    <string name="group_name_label">Nombre del grupo</string>
+    <string name="group_name_title">Nombre del grupo</string>
+    <string name="group_name_subtitle">Lo ven todos los del grupo</string>
+    <string name="error_group_name">Ingresa un nombre para el grupo</string>
+    <string name="invite_code_label">Código de invitación</string>
+    <string name="error_invite_code">El código tiene 6 letras o números</string>
+    <string name="group_settings_title">Configuración del grupo</string>
+    <string name="group_budget_subtitle">El límite de gasto mensual que comparte el grupo</string>
+    <string name="invite_members_subtitle">Comparte este código para que otros se unan a tu grupo</string>
+    <string name="copy_code_button">Copiar</string>
+    <string name="share_invite_button">Compartir</string>
+    <string name="invite_code_copied">Código copiado</string>
+    <string name="invite_share_text">Únete a mi grupo \"%1$s\" en CSpend: %2$s\n(o ingresa el código %3$s en Gastos en grupo)</string>
+    <string name="rename_button">Cambiar nombre</string>
+    <string name="members_header">Miembros</string>
+    <string name="members_count_header">Miembros (%1$d)</string>
+    <string name="member_you">%1$s (tú)</string>
+    <string name="member_share">Le toca: %1$s</string>
+    <string name="balance_gets_back">Le deben %1$s</string>
+    <string name="balance_owes">Debe %1$s</string>
+    <string name="balance_settled">Sin deudas</string>
+    <string name="paid_by_label">Pagó</string>
+    <string name="paid_by_name">Pagó %1$s</string>
+    <string name="add_group_expense_title">Agregar gasto del grupo</string>
+    <string name="spending_by_member_title">Gastos por persona</string>
+    <string name="delete_recurring_dialog_title">¿Eliminar el pago recurrente?</string>
+    <string name="delete_recurring_dialog_text">¿Eliminar el pago recurrente \"%1$s\"? Se detiene para todo el grupo. Los gastos que ya se agregaron se mantienen.</string>
+    <string name="clear_group_history_dialog_text">Se eliminarán para siempre todos los gastos y pagos recurrentes del grupo, para todos los miembros.\n\nEl grupo, sus miembros, categorías y presupuesto se mantienen.\n\nEsto no se puede deshacer.</string>
+    <string name="leave_group_button">Salir del grupo</string>
+    <string name="leave_button">Salir</string>
+    <string name="leave_group_dialog_title">¿Salir del grupo?</string>
+    <string name="leave_group_dialog_text">Ya no vas a ver los gastos de este grupo. Si no queda nadie más, el grupo y todo su contenido se eliminan para siempre.</string>
+
+    <!-- Default category names (stored in English, translated on screen) -->
+    <string name="cat_house">Casa</string>
+    <string name="cat_healthcare">Salud</string>
+    <string name="cat_groceries">Supermercado</string>
+    <string name="cat_hobbies">Pasatiempos</string>
+    <string name="cat_bars_restaurants">Bares y restaurantes</string>
+    <string name="cat_entertainment">Entretenimiento</string>
+
+    <!-- Widget and settings -->
+    <string name="widget_budget_line">Presupuesto: %1$s</string>
+    <string name="language_system_default">Idioma del sistema</string>
+
+    <!-- Dashboard: spending against a category's own budget -->
+    <string name="amount_of_budget">%1$s de %2$s</string>
+
+    <!-- Trips, settle up, closing groups -->
+    <string name="trip_total_label">Total del viaje</string>
+    <string name="settle_up_title">Saldar cuentas</string>
+    <string name="group_closed_banner">Este grupo está cerrado. Puedes ver todo, pero no se puede cambiar nada.</string>
+    <string name="group_type_household">Casa</string>
+    <string name="group_type_trip">Viaje</string>
+    <string name="group_type_household_hint">Presupuesto mensual, pagos recurrentes y saldos que empiezan de cero cada mes. Para tu familia o tus compañeros de casa.</string>
+    <string name="group_type_trip_hint">Un solo total y saldos para todo el viaje; al final se saldan cuentas y se cierra. Para viajes, eventos o cualquier cosa puntual.</string>
+    <string name="settle_payments_header">Pagos entre miembros</string>
+    <string name="transfer_paid_to">%1$s le pagó a %2$s</string>
+    <string name="settle_suggested_header">Pagos sugeridos</string>
+    <string name="settle_needs_members">Invita al menos a una persona más para dividir gastos.</string>
+    <string name="settle_explainer">La menor cantidad de pagos para que todos queden a mano. Marca cada uno como pagado cuando se haya hecho.</string>
+    <string name="settle_balances_header">Saldos</string>
+    <string name="settle_confirm_title">¿Marcar como pagado?</string>
+    <string name="settle_confirm_text">¿Registrar que %1$s le pagó %3$s a %2$s? Los saldos se actualizan para todos.</string>
+    <string name="settle_mark_paid">Marcar como pagado</string>
+    <string name="settle_pays">le paga a</string>
+    <string name="settle_all_settled">Todos están a mano</string>
+    <string name="closed_groups_header">Cerrados</string>
+    <string name="close_group_title">Cerrar grupo</string>
+    <string name="close_group_subtitle">Para cuando termina el viaje o el evento. Todos pueden seguir viéndolo y ver quién le debe a quién, pero nadie puede agregar ni cambiar nada. Puedes volver a abrirlo.</string>
+    <string name="close_group_button">Cerrar grupo</string>
+    <string name="close_group_dialog_title">¿Cerrar este grupo?</string>
+    <string name="close_group_dialog_text">Queda en solo lectura para todos y pasa a Cerrados en la lista de grupos. Si alguien todavía debe dinero, conviene saldar cuentas antes.</string>
+    <string name="reopen_group_title">Volver a abrir el grupo</string>
+    <string name="reopen_group_subtitle">Este grupo está cerrado. Vuelve a abrirlo para agregar o cambiar gastos.</string>
+    <string name="reopen_group_button">Volver a abrir</string>
+    <string name="cat_food_drinks">Comida y bebida</string>
+    <string name="cat_transport">Transporte</string>
+    <string name="cat_lodging">Alojamiento</string>
+    <string name="cat_activities">Actividades</string>
+    <string name="cat_other">Otros</string>
+
+    <!-- CSpend Plus (subscription) -->
+    <string name="group_locked_banner">Este grupo está en pausa porque terminó el CSpend Plus de quien lo creó. Puedes ver todo, pero no se puede cambiar nada.</string>
+    <string name="group_locked_banner_owner">En pausa: sin CSpend Plus puedes tener un grupo abierto creado por ti. Activa Plus o cierra otro grupo para volver a usar este.</string>
+    <string name="group_locked_label">En pausa</string>
+    <string name="plus_get">Obtener CSpend Plus</string>
+    <string name="plus_title">CSpend Plus</string>
+    <string name="plus_headline">Todos los grupos que necesites</string>
+    <string name="plus_benefit_unlimited">Crea todos los grupos que quieras: tu casa, viajes, eventos</string>
+    <string name="plus_benefit_members_free">Todos los que invites se unen gratis</string>
+    <string name="plus_benefit_first_free">Tu primer grupo sigue siendo gratis, siempre</string>
+    <string name="plus_unavailable">Las suscripciones no están disponibles en este momento. Revisa que Google Play esté instalado y que hayas iniciado sesión.</string>
+    <string name="plus_start_trial">Empezar la prueba gratis</string>
+    <string name="plus_subscribe">Suscribirme</string>
+    <string name="plus_fine_print_trial">No se te cobra nada hasta que termine la prueba. Cancela cuando quieras en Google Play.</string>
+    <string name="plus_fine_print">Se renueva automáticamente. Cancela cuando quieras en Google Play.</string>
+    <string name="plus_restore">Restaurar compra</string>
+    <string name="plus_plan_monthly">Mensual</string>
+    <string name="plus_plan_yearly">Anual</string>
+    <string name="plus_save_percent">Ahorra %1$d%%</string>
+    <string name="plus_price_per_month">%1$s al mes</string>
+    <string name="plus_price_per_year">%1$s al año</string>
+    <string name="plus_active_title">Tienes CSpend Plus</string>
+    <string name="plus_renews_on">Se renueva el %1$s</string>
+    <string name="plus_ends_on">Termina el %1$s. Vuelve a activar la renovación automática en Google Play para conservarlo.</string>
+    <string name="plus_manage">Administrar en Google Play</string>
+    <string name="plan_free_title">Plan gratuito</string>
+    <string name="plan_free_subtitle">1 grupo creado por ti y todos los grupos a los que te unas</string>
+    <string name="plan_plus_subtitle">Grupos ilimitados</string>
+    <string name="plus_manage_short">Administrar</string>
+    <string name="plus_upgrade">Mejorar plan</string>
+    <string name="plus_notice_pending">Pago pendiente. CSpend Plus se activa cuando Google Play lo confirme.</string>
+    <string name="plus_notice_failed">La compra no se completó. Vuelve a intentarlo.</string>
+    <string name="plus_notice_active">CSpend Plus está activo. ¡Gracias por apoyar CSpend!</string>
+    <string name="plus_notice_other_account">Esta suscripción de Google Play pertenece a otra cuenta de CSpend.</string>
+    <string name="plus_notice_nothing_to_restore">No encontramos ninguna suscripción a CSpend Plus en esta cuenta de Google.</string>
+    <plurals name="plus_trial_days">
+        <item quantity="one">%d día gratis</item>
+        <item quantity="many">%d días gratis</item>
+        <item quantity="other">%d días gratis</item>
+    </plurals>
+
+    <!-- Deleting an account -->
+    <string name="former_member">Exmiembro</string>
+    <string name="delete_account_button">Eliminar cuenta</string>
+    <string name="delete_account_dialog_title">¿Eliminar tu cuenta?</string>
+    <string name="delete_account_dialog_text">Se eliminan para siempre tu cuenta de CSpend, tu lugar en todos los grupos y los grupos donde eres el único miembro. En los grupos que siguen, tus gastos se quedan para que los saldos de los demás cuadren, pero se quita tu nombre. Tus gastos personales en este teléfono no cambian.\n\nPara confirmar, vas a tener que elegir tu cuenta de Google.</string>
+    <string name="delete_account_plus_warning">Tu suscripción a CSpend Plus NO se cancela sola. Cancélala primero en Google Play.</string>
+    <string name="delete_account_confirm">Eliminar</string>
+    <string name="account_deleted_notice">Se eliminó tu cuenta de CSpend.</string>
+    <string name="delete_account_wrong_account">Esa es otra cuenta de Google, así que no se eliminó nada. Elige la cuenta que usas en CSpend.</string>
+
+    <!-- Split between, people without the app, undo, currencies, sharing, widget groups -->
+    <string name="add_button">Agregar</string>
+    <string name="add_guest_title">Agregar a una persona</string>
+    <string name="add_guest_explainer">Para amigos que no usan CSpend. Pueden pagar y compartir gastos, y aparecen en Saldar cuentas. Si se unen más adelante, pueden quedarse con su historial tocando \"Soy yo\".</string>
+    <string name="add_person_short">Agregar</string>
+    <string name="guest_name_label">Nombre</string>
+    <string name="guest_label">Invitado, sin la app</string>
+    <string name="guest_claim">Soy yo</string>
+    <string name="guest_claim_title">¿Eres %1$s?</string>
+    <string name="guest_claim_text">Todo lo que %1$s pagó o compartió en este grupo pasa a ser tuyo, y %1$s desaparece de la lista.</string>
+    <string name="guest_remove">Quitar</string>
+    <string name="guest_in_use">Esta persona aparece en gastos o pagos, así que no se puede quitar. Primero edita o elimina esos registros.</string>
+    <string name="more_options">Más opciones</string>
+    <string name="expense_deleted">Gasto eliminado</string>
+    <string name="undo_button">Deshacer</string>
+    <string name="split_between_label">Dividir entre</string>
+    <string name="split_each">%1$s cada uno</string>
+    <string name="split_error_none">Elige al menos a una persona</string>
+    <string name="split_everyone">Todos</string>
+    <string name="split_none">Ninguno</string>
+    <string name="trip_your_share_label">Tu parte</string>
+    <string name="rate_loading">Buscando el tipo de cambio de hoy…</string>
+    <string name="rate_converted">≈ %1$s</string>
+    <string name="rate_line">1 %1$s = %2$s %3$s</string>
+    <string name="rate_date">tipo de cambio del %1$s</string>
+    <string name="rate_change">Cambiar</string>
+    <string name="rate_field_label">1 %1$s en %2$s</string>
+    <string name="rate_needed">Todavía no hay un tipo de cambio guardado. Ingrésalo o conéctate a internet.</string>
+    <string name="share_summary_button">Compartir resumen</string>
+    <string name="share_summary_total">Total: %1$s</string>
+    <string name="share_summary_payment">• %1$s → %2$s: %3$s</string>
+    <string name="share_summary_footer">Hecho con CSpend</string>
+    <string name="quick_add_target_label">Agregar a</string>
+    <string name="quick_add_personal">Personal</string>
+    <string name="quick_add_group_note">Lo pagaste tú.</string>
+
+    <!-- Design pass -->
+    <string name="categories_tap_hint">Toca una categoría para ponerle un presupuesto mensual.</string>
+    <string name="settings_preferences_header">Preferencias</string>
+    <string name="delete_recurring_personal_text">¿Eliminar el pago recurrente \"%1$s\"? Los gastos que ya se agregaron se mantienen.</string>
+
+    <!-- Invite QR code -->
+    <string name="show_qr_button">Mostrar código QR</string>
+    <string name="qr_scan_hint">Escanéalo con la cámara de cualquier teléfono para unirte. Se abre CSpend, o la página de descarga si todavía no está instalada.</string>
+    <string name="qr_code_description">Código QR para unirse al grupo</string>
+    <string name="close_button">Cerrar</string>
+
+    <!-- Currency change warning -->
+    <string name="currency_change_title">¿Cambiar solo el símbolo?</string>
+    <string name="currency_change_text">Los montos y presupuestos mantienen sus números y no se convierten: %1$s pasa a ser %2$s. Para agregar algo pagado en otra moneda, elige esa moneda junto al monto al agregarlo.</string>
+    <string name="currency_change_anyway">Cambiar de todos modos</string>
+    <string name="currency_value_month">%1$s, este mes</string>
+    <string name="currency_value_trip">%1$s, todo el viaje</string>
+
+    <!-- Quiet balances and the new tutorial -->
+    <string name="check_balances_button">Ver saldos</string>
+    <string name="show_balances_title">Mostrar saldos</string>
+    <string name="show_balances_caption">Quién le debe a quién, directo en el panel. Si está apagado, toca Ver saldos.</string>
+    <string name="tut_welcome_title">Te damos la bienvenida a CSpend</string>
+    <string name="tut_welcome_body">Una forma sencilla de ver a dónde se va tu dinero. Solo o en grupo.</string>
+    <string name="tut_add_title">Anota lo que gastas</string>
+    <string name="tut_add_body">Toca + y escribe el monto. Te toma unos segundos.</string>
+    <string name="tut_add_tip_widget">O agrégalo directo desde el widget de la pantalla de inicio</string>
+    <string name="tut_add_tip_recurring">¿Alquiler o suscripciones? Hazlos recurrentes y se agregan solos</string>
+    <string name="tut_add_tip_undo">¿Borraste algo por error? Toca Deshacer</string>
+    <string name="tut_budget_title">No te pases del presupuesto</string>
+    <string name="tut_budget_body">Fija un presupuesto mensual y mira de un vistazo cuánto te queda.</string>
+    <string name="tut_budget_tip_category">Toca una categoría para darle su propio límite</string>
+    <string name="tut_budget_tip_months">Desliza hacia los lados para ver meses anteriores</string>
+    <string name="tut_currency_title">Cualquier moneda</string>
+    <string name="tut_currency_body">¿Pagaste en el extranjero? Elige la moneda junto al monto.</string>
+    <string name="tut_currency_tip_rate">El tipo de cambio del día se completa solo</string>
+    <string name="tut_currency_tip_saved">Se guarda con el gasto, así que no cambia después</string>
+    <string name="tut_groups_title">Gastos compartidos</string>
+    <string name="tut_groups_body">Crea un grupo para tu casa o un viaje. Cada uno agrega lo que pagó.</string>
+    <string name="tut_groups_tip_invite">Invita con un enlace o un código QR</string>
+    <string name="tut_groups_tip_guests">Agrega a amigos que no tienen la app</string>
+    <string name="tut_groups_tip_offline">Los grupos piden iniciar sesión (es gratis). Tus gastos personales funcionan sin conexión</string>
+    <string name="tut_settle_title">Saldar cuentas</string>
+    <string name="tut_settle_body">CSpend calcula quién le debe a quién, con la menor cantidad de pagos posible.</string>
+    <string name="tut_settle_tip_trips">En los viajes, los saldos se ven siempre</string>
+    <string name="tut_settle_tip_home">En los grupos de casa no se muestran. Toca Ver saldos cuando quieras</string>
+
+    <!-- Currency picker -->
+    <string name="currency_search_hint">Busca por código, nombre o país</string>
+    <string name="currency_section_mine">Tus monedas</string>
+    <string name="currency_section_popular">Populares</string>
+    <string name="currency_section_all">Todas las monedas</string>
+    <string name="currency_search_none">No hay ninguna moneda con ese nombre</string>
+    <string name="currency_no_daily_rate">Sin tipo de cambio diario: lo ingresas tú</string>
+    <string name="currency_remove">Quitar de tus monedas</string>
+    <string name="rates_attribution">Rates By Exchange Rate API</string>
+
+    <!-- CSV export -->
+    <string name="csv_report_title">Informe de gastos – %1$s</string>
+    <string name="csv_summary">Resumen</string>
+    <string name="csv_total_spent">Total gastado</string>
+    <string name="csv_expense_count">Cantidad de gastos</string>
+    <string name="csv_percentage">Porcentaje del total</string>
+    <string name="csv_all_expenses">Todos los gastos</string>
+    <string name="csv_date">Fecha</string>
+    <string name="csv_notes">Notas</string>
+
+    <!-- Add person, widget default -->
+    <string name="add_person_button">Agregar o invitar a alguien</string>
+    <string name="add_person_invite_header">¿Tiene CSpend? Invítalo</string>
+    <string name="add_person_guest_header">¿No tiene la app? Agrégalo por nombre</string>
+    <string name="quick_add_set_default">Usar como predeterminado</string>
+
+    <!-- Widget: who shares a group expense -->
+    <string name="you_label">Tú</string>
+    <string name="split_summary">Dividir entre: %1$s</string>
+    <string name="split_more">+%1$d</string>
+
+    <!-- Dashboard: groups button -->
+    <string name="groups_button">Grupos</string>
+
+    <!-- Group share in the personal budget -->
+    <string name="group_shares_category">Grupos y viajes</string>
+    <string name="group_shares_your_share">tu parte</string>
+    <string name="group_shares_no_rate">Algunos montos están en otra moneda y todavía no se suman. Conéctate a internet para convertirlos.</string>
+    <string name="group_shares_setting_title">En mi presupuesto personal</string>
+
+    <!-- Group spending in the personal budget: modes -->
+    <string name="share_mode_off">Desactivado</string>
+    <string name="share_mode_share">Mi parte</string>
+    <string name="share_mode_full">Todo lo que pagué</string>
+    <string name="share_mode_off_hint">Este grupo queda separado de tu presupuesto personal.</string>
+    <string name="share_mode_share_hint">Tu parte de cada gasto, sin importar quién pagó. Saldar cuentas no cuenta.</string>
+    <string name="share_mode_full_hint">Todo lo que pagaste, completo. El dinero que devuelves o te devuelven lo anotas tú, como gasto o reembolso.</string>
+    <string name="group_shares_you_paid">pagaste tú</string>
+</resources>

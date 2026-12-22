@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSpend privacy policy</title>
+<style>
+  :root { --bg:#f7f7fb; --card:#ffffff; --text:#1b1b1f; --muted:#4a4a55; --accent:#3f51b5; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#121216; --card:#1d1d23; --text:#e6e6ee; --muted:#b9b9c6; --accent:#9fa8da; } }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:16px; }
+  main { max-width:720px; margin:24px auto; background:var(--card); border-radius:20px; padding:28px 24px; box-shadow:0 2px 16px rgba(0,0,0,.08); }
+  h1 { font-size:26px; margin:0 0 4px; }
+  h2 { font-size:19px; margin:28px 0 8px; }
+  p, li { color:var(--muted); }
+  a { color:var(--accent); }
+  .meta { font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>CSpend privacy policy</h1>
+  <p class="meta">Effective October 26, 2026</p>
+
+  <p>CSpend is a spending tracker for Android made by Vladislav Furman ("I", "me"). This policy explains what the app stores, where, and what you can do about it. In short: your personal spending stays on your phone, shared groups are stored only so their members can see them, and nothing is sold, shared for advertising, or used to track you.</p>
+
+  <h2>Personal spending (no account needed)</h2>
+  <p>Your budgets, categories, expenses, recurring payments and settings are stored only on your phone. They are never sent to me. If Android backup is turned on for your device, Android may include this data in your own Google account's device backup, which is controlled by you and Google. Uninstalling the app or clearing its data deletes it from the phone.</p>
+
+  <h2>Group spending (optional, needs Google sign-in)</h2>
+  <p>To share expenses with others, you sign in with Google. Then the following is stored on Google Firebase servers in the European Union (Belgium region):</p>
+  <ul>
+    <li><strong>Your account:</strong> your name, email address and profile photo address from your Google account, and an account ID.</li>
+    <li><strong>Your groups:</strong> group names, invite codes, members' names, categories, budgets, expenses (amount, category, date, notes and who paid), recurring payments, and settle-up payments between members.</li>
+  </ul>
+  <p>Group information is visible to every member of that group, and only to them. Security rules on the server enforce this. Anyone with a group's invite code or invite link can join it, so share invites only with people you want in the group.</p>
+
+  <h2>CSpend Plus subscriptions</h2>
+  <p>Subscriptions are sold and handled by Google Play. I never see your payment details. To know whether your subscription is active, CSpend stores your subscription status, its renewal date and a purchase reference that Google Play provides, linked to your account.</p>
+
+  <h2>Invite links</h2>
+  <p>Invite links open a page on basedspendingtracker.web.app (Firebase Hosting). The page reads the invite code from the link and doesn't store anything. Like any website host, Google may keep standard request logs.</p>
+
+  <h2>What CSpend does not do</h2>
+  <ul>
+    <li>No ads, and no advertising or analytics SDKs.</li>
+    <li>No selling or sharing of your data with anyone.</li>
+    <li>No tracking across apps or websites.</li>
+    <li>No access to your contacts, location, camera or files.</li>
+  </ul>
+
+  <h2>Service providers</h2>
+  <p>CSpend uses Google services to run: Firebase Authentication (sign-in), Cloud Firestore (group data), Cloud Functions (joining, leaving and verifying purchases), Firebase Hosting (invite and account pages), Firebase App Check with Play Integrity (checking that requests come from the real app), and Google Play Billing (subscriptions). Google processes this data on my behalf under its own terms: <a href="https://firebase.google.com/support/privacy">Firebase privacy and security</a>, <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+  <p>When you add an expense in another currency, the app downloads that day's exchange rates from <a href="https://www.exchangerate-api.com">ExchangeRate-API</a>, at most about twice a day. The request contains no account, group or spending information; like any web request, it reveals your device's IP address to that service.</p>
+
+  <h2>Security</h2>
+  <p>All data sent between the app and the servers is encrypted in transit (HTTPS), and stored data is encrypted at rest by Google. Server rules only let group members read or change their group, and only the server can change memberships and subscription status.</p>
+
+  <h2>How long data is kept, and deleting it</h2>
+  <ul>
+    <li>Group data is kept while the group exists. When the last member leaves, the group and everything in it is deleted.</li>
+    <li>You can delete your account at any time, in the app (Group spending → Delete account) or at <a href="/delete-account">basedspendingtracker.web.app/delete-account</a>. This deletes your sign-in account, your subscription record, your membership in every group, and any group where you were the only member. In groups that continue without you, the expenses you added stay because other members' balances depend on them, but your name is removed from them.</li>
+    <li>Deleting your account doesn't cancel a Google Play subscription. Cancel it in Google Play.</li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p>You can ask for a copy of the data stored about you, ask for it to be corrected, or ask for it to be deleted, by emailing me. If you're in the European Union, you also have the rights given by the GDPR, including the right to complain to your local data protection authority.</p>
+
+  <h2>Children</h2>
+  <p>CSpend isn't directed at children under 13, and I don't knowingly collect their data. If you believe a child has created an account, contact me and I'll delete it.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be posted on this page with a new effective date. Significant changes will also be mentioned in the app's release notes.</p>
+
+  <h2>Contact</h2>
+  <p><a href="mailto:deadropdevsupport@gmail.com">deadropdevsupport@gmail.com</a></p>
+</main>
+</body>
+</html>

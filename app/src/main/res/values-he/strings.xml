@@ -1,0 +1,395 @@
+<resources>
+    <string name="app_name">CSpend</string>
+    <string name="widget_description">התקציב והוספת הוצאות, ישר ממסך הבית</string>
+    <string name="add_expense_title">הוספת הוצאה</string>
+    <string name="amount_label">סכום</string>
+    <string name="refund_income_label">זה החזר או הכנסה</string>
+    <string name="refund_note_positive">הסכום יחזור לתקציב</string>
+    <string name="refund_note_negative">הסכום יירד מהתקציב</string>
+    <string name="category_label">קטגוריה</string>
+    <string name="notes_optional_label">הערות (לא חובה)</string>
+    <string name="error_amount_category">צריך להזין סכום תקין ולבחור קטגוריה</string>
+    <string name="save_expense_button">שמירת ההוצאה</string>
+    <string name="back_button_description">חזרה</string>
+    <string name="edit_expense_title">עריכת הוצאה</string>
+    <string name="expense_not_found">ההוצאה לא נמצאה</string>
+    <string name="save_changes_button">שמירת השינויים</string>
+    <string name="add_recurring_title">תשלום קבוע חדש</string>
+    <string name="recurring_name_label">שם (למשל נטפליקס, שכירות)</string>
+    <string name="error_fill_required_fields">צריך למלא את כל שדות החובה</string>
+    <string name="day_of_month_label">יום בחודש (1–31)</string>
+    <string name="day_of_month_supporting_text">יתווסף אוטומטית ב-%1$d בכל חודש</string>
+    <string name="error_day_range">צריך להזין יום בין 1 ל-31</string>
+    <string name="save_recurring_button">שמירת התשלום הקבוע</string>
+    <string name="recurring_payments_title">תשלומים קבועים</string>
+    <string name="add_recurring_payment_description">הוספת תשלום קבוע</string>
+    <string name="no_recurring_payments">עדיין אין תשלומים קבועים</string>
+    <string name="tap_plus_to_add">הקישו על + כדי להוסיף</string>
+    <string name="unknown_category">ללא קטגוריה</string>
+    <string name="recurring_recurs_on_day">ב-%1$d בכל חודש</string>
+    <string name="delete_description">מחיקה</string>
+    <string name="settings_title">הגדרות</string>
+    <string name="monthly_budget_title">תקציב חודשי</string>
+    <string name="monthly_budget_subtitle">כמה אפשר להוציא בכל חודש</string>
+    <string name="new_monthly_budget_label">תקציב חודשי חדש</string>
+    <string name="error_valid_amount">צריך להזין סכום תקין</string>
+    <string name="budget_updated_success">התקציב עודכן</string>
+    <string name="update_budget_button">עדכון התקציב</string>
+    <string name="budget_note">שינוי התקציב לא משנה אף הוצאה, רק את המגבלה החודשית.</string>
+    <string name="currency_title">מטבע</string>
+    <string name="language_title">שפה</string>
+    <string name="help_subtitle">סיור קצר באפליקציה</string>
+    <string name="show_tutorial_button">הצגת המדריך</string>
+    <string name="data_management_title">נתונים</string>
+    <string name="data_management_subtitle">מחיקת כל ההוצאות והתשלומים הקבועים</string>
+    <string name="clear_all_history_button">ניקוי כל ההיסטוריה</string>
+    <string name="clear_history_dialog_title">לנקות את כל ההיסטוריה?</string>
+    <string name="clear_history_dialog_text">יימחקו לצמיתות:\n• כל ההוצאות\n• כל התשלומים הקבועים\n\nהתקציב והקטגוריות יישארו.\n\nאי אפשר לבטל את זה.</string>
+    <string name="delete_everything_button">מחיקת הכול</string>
+    <string name="cancel_button">ביטול</string>
+    <string name="select_currency_title">בחירת מטבע</string>
+    <string name="select_language_title">בחירת שפה</string>
+    <string name="categories_header">קטגוריות</string>
+    <string name="remaining_label">נשאר</string>
+    <string name="statistics_description">סטטיסטיקה</string>
+    <string name="settings_description">הגדרות</string>
+    <string name="spent_label">נוצל</string>
+    <string name="monthly_budget_label">תקציב חודשי</string>
+    <string name="categories_button">קטגוריות</string>
+    <string name="recurring_button">קבועים</string>
+    <string name="no_expenses_yet">עדיין אין הוצאות</string>
+    <string name="collapse_description">צמצום</string>
+    <string name="expand_description">הרחבה</string>
+    <string name="edit_button">עריכה</string>
+    <string name="delete_button">מחיקה</string>
+    <string name="manage_categories_title">ניהול קטגוריות</string>
+    <string name="add_category_description">הוספת קטגוריה</string>
+    <string name="delete_category_dialog_title">למחוק את הקטגוריה?</string>
+    <string name="delete_category_confirm_no_expenses">למחוק את \"%1$s\"?</string>
+    <string name="set_budget_dialog_title">תקציב: %1$s</string>
+    <string name="set_budget_dialog_subtitle">מגבלה חודשית רק לקטגוריה הזו (לא חובה)</string>
+    <string name="custom_category_label">קטגוריה שיצרתם</string>
+    <string name="default_category_label">קטגוריה מובנית</string>
+    <string name="category_budget_per_month">תקציב: %1$s לחודש</string>
+    <string name="save_button">שמירה</string>
+    <string name="add_category_title">קטגוריה חדשה</string>
+    <string name="create_category_subtitle">קטגוריית הוצאות משלכם</string>
+    <string name="category_name_label">שם הקטגוריה</string>
+    <string name="error_category_name">צריך להזין שם לקטגוריה</string>
+    <string name="select_icon_label">בחירת סמל</string>
+    <string name="preview_placeholder">תצוגה מקדימה</string>
+    <string name="add_category_button">הוספת קטגוריה</string>
+    <string name="statistics_title">סטטיסטיקה – %1$s</string>
+    <string name="export_to_excel_description">ייצוא לאקסל</string>
+    <string name="toast_opening_export">פותחים את הקובץ…</string>
+    <string name="toast_open_with">פתיחה באמצעות</string>
+    <string name="toast_no_csv_app">לא נמצאה אפליקציה שפותחת קובצי CSV</string>
+    <string name="toast_export_failed">הייצוא נכשל</string>
+    <string name="month_summary_title">סיכום החודש</string>
+    <string name="budget_label">תקציב</string>
+    <string name="spending_by_category_title">הוצאות לפי קטגוריה</string>
+    <string name="no_expenses_this_month">אין הוצאות החודש</string>
+    <string name="quick_add_expense_title">הוספה מהירה</string>
+    <string name="error_amount_category_short">צריך להזין סכום ולבחור קטגוריה</string>
+    <string name="skip_button">דילוג</string>
+    <string name="next_button">הבא</string>
+    <string name="get_started_button">בואו נתחיל</string>
+
+    <plurals name="expense_count">
+        <item quantity="one">הוצאה אחת</item>
+        <item quantity="two">שתי הוצאות</item>
+        <item quantity="other">%d הוצאות</item>
+    </plurals>
+    <plurals name="expense_count_delete_warning">
+        <item quantity="one">למחוק את \"%1$s\"?\n\nגם ההוצאה שבה תימחק.</item>
+        <item quantity="two">למחוק את \"%1$s\"?\n\nגם שתי ההוצאות שבה יימחקו.</item>
+        <item quantity="other">למחוק את \"%1$s\"?\n\nגם %2$d ההוצאות שבה יימחקו.</item>
+    </plurals>
+
+    <!-- Group spending -->
+    <string name="group_spending_title">הוצאות משותפות</string>
+    <string name="group_entry_subtitle">מעקב אחרי הוצאות משותפות עם בני הבית, השותפים לדירה או החברים לטיול. כולם רואים את אותן הוצאות ומי שילם על מה.</string>
+    <string name="group_sign_in_prompt">התחברו עם Google כדי ליצור קבוצה או להצטרף לאחת</string>
+    <string name="your_groups_header">הקבוצות שלי</string>
+    <string name="no_groups_title">עדיין אין קבוצות</string>
+    <string name="no_groups_hint">צרו קבוצה לבית, לטיול או לכל פעילות משותפת, או הצטרפו לקבוצה של חברים עם קוד ההזמנה שלהם.</string>
+    <string name="join_with_code_button">הצטרפות עם קוד</string>
+    <string name="group_created_by_you">יצרת אותה</string>
+    <plurals name="group_member_count">
+        <item quantity="one">חבר אחד</item>
+        <item quantity="two">שני חברים</item>
+        <item quantity="other">%d חברים</item>
+    </plurals>
+    <string name="sign_in_with_google">כניסה עם Google</string>
+    <string name="sign_out_button">התנתקות</string>
+    <string name="signed_in_as">החשבון: %1$s</string>
+    <string name="account_title">חשבון</string>
+    <string name="create_group_title">קבוצה חדשה</string>
+    <string name="create_group_button">יצירת קבוצה</string>
+    <string name="join_group_title">הצטרפות לקבוצה</string>
+    <string name="join_group_button">הצטרפות</string>
+    <string name="group_name_label">שם הקבוצה</string>
+    <string name="group_name_title">שם הקבוצה</string>
+    <string name="group_name_subtitle">כל חברי הקבוצה רואים אותו</string>
+    <string name="error_group_name">צריך להזין שם לקבוצה</string>
+    <string name="invite_code_label">קוד הזמנה</string>
+    <string name="error_invite_code">קוד הזמנה הוא 6 אותיות או ספרות</string>
+    <string name="group_settings_title">הגדרות הקבוצה</string>
+    <string name="group_budget_subtitle">מגבלת ההוצאות החודשית המשותפת של הקבוצה</string>
+    <string name="invite_members_subtitle">שלחו את הקוד כדי שאחרים יצטרפו לקבוצה</string>
+    <string name="copy_code_button">העתקה</string>
+    <string name="share_invite_button">שיתוף</string>
+    <string name="invite_code_copied">הקוד הועתק</string>
+    <string name="invite_share_text">הצטרפו לקבוצה שלי \"%1$s\" ב-CSpend: %2$s\n(או הזינו את הקוד %3$s ב\"הוצאות משותפות\")</string>
+    <string name="rename_button">שינוי שם</string>
+    <string name="members_header">חברים</string>
+    <string name="members_count_header">חברים (%1$d)</string>
+    <string name="member_you">%1$s (אני)</string>
+    <string name="member_share">החלק: %1$s</string>
+    <string name="balance_gets_back">לקבל: %1$s</string>
+    <string name="balance_owes">לשלם: %1$s</string>
+    <string name="balance_settled">אין חובות</string>
+    <string name="paid_by_label">מי שילם</string>
+    <string name="paid_by_name">שולם על ידי %1$s</string>
+    <string name="add_group_expense_title">הוצאה משותפת חדשה</string>
+    <string name="spending_by_member_title">הוצאות לפי אדם</string>
+    <string name="delete_recurring_dialog_title">למחוק את התשלום הקבוע?</string>
+    <string name="delete_recurring_dialog_text">למחוק את התשלום הקבוע \"%1$s\"? הוא יפסיק להתווסף לכל הקבוצה. הוצאות שכבר נוספו יישארו.</string>
+    <string name="clear_group_history_dialog_text">כל ההוצאות והתשלומים הקבועים של הקבוצה יימחקו לצמיתות, אצל כל החברים.\n\nהקבוצה, החברים, הקטגוריות והתקציב יישארו.\n\nאי אפשר לבטל את זה.</string>
+    <string name="leave_group_button">יציאה מהקבוצה</string>
+    <string name="leave_button">יציאה</string>
+    <string name="leave_group_dialog_title">לצאת מהקבוצה?</string>
+    <string name="leave_group_dialog_text">לא תהיה לכם יותר גישה להוצאות של הקבוצה. אם לא נשאר בה אף אחד אחר, הקבוצה וכל מה שבה יימחקו לצמיתות.</string>
+
+    <!-- Default category names (stored in English, translated on screen) -->
+    <string name="cat_house">בית</string>
+    <string name="cat_healthcare">בריאות</string>
+    <string name="cat_groceries">סופר</string>
+    <string name="cat_hobbies">תחביבים</string>
+    <string name="cat_bars_restaurants">ברים ומסעדות</string>
+    <string name="cat_entertainment">בילויים</string>
+
+    <!-- Widget and settings -->
+    <string name="widget_budget_line">תקציב: %1$s</string>
+    <string name="language_system_default">שפת המערכת</string>
+
+    <!-- Dashboard: spending against a category's own budget -->
+    <string name="amount_of_budget">%1$s מתוך %2$s</string>
+
+    <!-- Trips, settle up, closing groups -->
+    <string name="trip_total_label">סך הכול בטיול</string>
+    <string name="settle_up_title">התחשבנות</string>
+    <string name="group_closed_banner">הקבוצה סגורה. אפשר לראות הכול, אבל אי אפשר לשנות כלום.</string>
+    <string name="group_type_household">בית</string>
+    <string name="group_type_trip">טיול</string>
+    <string name="group_type_household_hint">תקציב חודשי, תשלומים קבועים ויתרות שמתאפסות כל חודש. לבית או לשותפים לדירה.</string>
+    <string name="group_type_trip_hint">סכום מצטבר אחד ויתרות לכל הטיול, ובסוף מתחשבנים וסוגרים. לטיולים, לאירועים או לכל דבר חד־פעמי.</string>
+    <string name="settle_payments_header">העברות בין החברים</string>
+    <string name="transfer_paid_to">העברה מ-%1$s ל-%2$s</string>
+    <string name="settle_suggested_header">העברות מוצעות</string>
+    <string name="settle_needs_members">הזמינו לפחות עוד אדם אחד כדי לחלק הוצאות.</string>
+    <string name="settle_explainer">הכי מעט העברות כדי שכולם יהיו מאוזנים. סמנו כל העברה אחרי שהכסף עבר.</string>
+    <string name="settle_balances_header">יתרות</string>
+    <string name="settle_confirm_title">לסמן כשולם?</string>
+    <string name="settle_confirm_text">לרשום העברה של %3$s מ-%1$s ל-%2$s? היתרות יתעדכנו אצל כולם.</string>
+    <string name="settle_mark_paid">סימון כשולם</string>
+    <string name="settle_pays">מעבירים אל</string>
+    <string name="settle_all_settled">אין חובות פתוחים</string>
+    <string name="closed_groups_header">סגורות</string>
+    <string name="close_group_title">סגירת הקבוצה</string>
+    <string name="close_group_subtitle">כשהטיול או האירוע נגמרו. כולם עדיין יכולים לראות את הקבוצה ומי חייב למי, אבל אי אפשר להוסיף או לשנות כלום. אפשר לפתוח אותה מחדש.</string>
+    <string name="close_group_button">סגירת הקבוצה</string>
+    <string name="close_group_dialog_title">לסגור את הקבוצה?</string>
+    <string name="close_group_dialog_text">היא תהיה לקריאה בלבד לכל החברים ותעבור לרשימת הסגורות. אם מישהו עדיין חייב כסף, כדאי להתחשבן קודם.</string>
+    <string name="reopen_group_title">פתיחה מחדש</string>
+    <string name="reopen_group_subtitle">הקבוצה סגורה. פתחו אותה מחדש כדי להוסיף או לשנות הוצאות.</string>
+    <string name="reopen_group_button">פתיחת הקבוצה מחדש</string>
+    <string name="cat_food_drinks">אוכל ושתייה</string>
+    <string name="cat_transport">תחבורה</string>
+    <string name="cat_lodging">לינה</string>
+    <string name="cat_activities">אטרקציות</string>
+    <string name="cat_other">אחר</string>
+
+    <!-- CSpend Plus (subscription) -->
+    <string name="group_locked_banner">הקבוצה מושהית כי המינוי ל-CSpend Plus של מי שיצר אותה הסתיים. אפשר לראות הכול, אבל אי אפשר לשנות כלום.</string>
+    <string name="group_locked_banner_owner">מושהית: בלי CSpend Plus אפשר להחזיק קבוצה פתוחה אחת שיצרתם. הצטרפו ל-Plus, או סגרו קבוצה אחרת, כדי להמשיך להשתמש בזו.</string>
+    <string name="group_locked_label">מושהית</string>
+    <string name="plus_get">הצטרפות ל-CSpend Plus</string>
+    <string name="plus_title">CSpend Plus</string>
+    <string name="plus_headline">כל הקבוצות שתצטרכו</string>
+    <string name="plus_benefit_unlimited">צרו כמה קבוצות שתרצו: לבית, לטיולים, לאירועים</string>
+    <string name="plus_benefit_members_free">כל מי שתזמינו מצטרף בחינם</string>
+    <string name="plus_benefit_first_free">הקבוצה הראשונה נשארת בחינם, תמיד</string>
+    <string name="plus_unavailable">המינויים לא זמינים כרגע. ודאו ש-Google Play מותקן ושאתם מחוברים אליו.</string>
+    <string name="plus_start_trial">התחלת תקופת ניסיון</string>
+    <string name="plus_subscribe">הצטרפות למינוי</string>
+    <string name="plus_fine_print_trial">לא תחויבו עד שתקופת הניסיון תסתיים. אפשר לבטל בכל רגע ב-Google Play.</string>
+    <string name="plus_fine_print">מתחדש אוטומטית. אפשר לבטל בכל רגע ב-Google Play.</string>
+    <string name="plus_restore">שחזור רכישה</string>
+    <string name="plus_plan_monthly">חודשי</string>
+    <string name="plus_plan_yearly">שנתי</string>
+    <string name="plus_save_percent">חיסכון של %1$d%%</string>
+    <string name="plus_price_per_month">%1$s לחודש</string>
+    <string name="plus_price_per_year">%1$s לשנה</string>
+    <string name="plus_active_title">יש לכם CSpend Plus</string>
+    <string name="plus_renews_on">יתחדש ב-%1$s</string>
+    <string name="plus_ends_on">יסתיים ב-%1$s. כדי להמשיך, הפעילו מחדש את החידוש האוטומטי ב-Google Play.</string>
+    <string name="plus_manage">ניהול ב-Google Play</string>
+    <string name="plan_free_title">תוכנית חינמית</string>
+    <string name="plan_free_subtitle">קבוצה אחת שיצרתם, וכמה קבוצות שתרצו להצטרף אליהן</string>
+    <string name="plan_plus_subtitle">קבוצות ללא הגבלה</string>
+    <string name="plus_manage_short">ניהול</string>
+    <string name="plus_upgrade">שדרוג</string>
+    <string name="plus_notice_pending">התשלום ממתין לאישור. CSpend Plus יופעל ברגע ש-Google Play יאשר אותו.</string>
+    <string name="plus_notice_failed">הרכישה לא הושלמה. נסו שוב.</string>
+    <string name="plus_notice_active">CSpend Plus פעיל. תודה על התמיכה!</string>
+    <string name="plus_notice_other_account">המינוי הזה ב-Google Play שייך לחשבון CSpend אחר.</string>
+    <string name="plus_notice_nothing_to_restore">לא נמצא מינוי CSpend Plus בחשבון Google הזה.</string>
+    <plurals name="plus_trial_days">
+        <item quantity="one">יום אחד חינם</item>
+        <item quantity="two">יומיים חינם</item>
+        <item quantity="other">%d ימים חינם</item>
+    </plurals>
+
+    <!-- Deleting an account -->
+    <string name="former_member">חבר לשעבר</string>
+    <string name="delete_account_button">מחיקת החשבון</string>
+    <string name="delete_account_dialog_title">למחוק את החשבון?</string>
+    <string name="delete_account_dialog_text">יימחקו לצמיתות חשבון ה-CSpend שלכם, החברות שלכם בכל הקבוצות, וכל קבוצה שבה אתם היחידים. בקבוצות שממשיכות, ההוצאות שלכם נשארות כדי שהיתרות של האחרים יהיו נכונות, אבל השם שלכם יוסר. ההוצאות האישיות בטלפון הזה לא ייפגעו.\n\nכדי לאשר, תתבקשו לבחור את חשבון ה-Google שלכם.</string>
+    <string name="delete_account_plus_warning">המינוי ל-CSpend Plus לא מתבטל אוטומטית. בטלו אותו קודם ב-Google Play.</string>
+    <string name="delete_account_confirm">מחיקה</string>
+    <string name="account_deleted_notice">חשבון ה-CSpend שלכם נמחק.</string>
+    <string name="delete_account_wrong_account">זה חשבון Google אחר, ולכן שום דבר לא נמחק. בחרו את החשבון שאיתו אתם משתמשים ב-CSpend.</string>
+
+    <!-- Split between, people without the app, undo, currencies, sharing, widget groups -->
+    <string name="add_button">הוספה</string>
+    <string name="add_guest_title">הוספת אדם</string>
+    <string name="add_guest_explainer">לחברים שלא משתמשים ב-CSpend. אפשר לרשום אותם כמי ששילמו או כשותפים להוצאות, והם מופיעים בהתחשבנות. אם יצטרפו בהמשך, הם יוכלו לקבל את ההיסטוריה שלהם עם \"זה אני\".</string>
+    <string name="add_person_short">הוספה</string>
+    <string name="guest_name_label">שם</string>
+    <string name="guest_label">בלי האפליקציה</string>
+    <string name="guest_claim">זה אני</string>
+    <string name="guest_claim_title">זה אתם, %1$s?</string>
+    <string name="guest_claim_text">כל מה שנרשם על %1$s בקבוצה הזו יעבור אליכם, והשם %1$s יוסר מהרשימה.</string>
+    <string name="guest_remove">הסרה</string>
+    <string name="guest_in_use">האדם הזה מופיע בהוצאות או בהעברות, ולכן אי אפשר להסיר אותו. ערכו או מחקו אותן קודם.</string>
+    <string name="more_options">אפשרויות נוספות</string>
+    <string name="expense_deleted">ההוצאה נמחקה</string>
+    <string name="undo_button">ביטול</string>
+    <string name="split_between_label">חלוקה בין</string>
+    <string name="split_each">%1$s לכל אחד</string>
+    <string name="split_error_none">צריך לבחור לפחות אדם אחד</string>
+    <string name="split_everyone">כולם</string>
+    <string name="split_none">ניקוי</string>
+    <string name="trip_your_share_label">החלק שלך</string>
+    <string name="rate_loading">טוענים את השער של היום…</string>
+    <string name="rate_converted">≈ %1$s</string>
+    <string name="rate_line">1 %1$s = %2$s %3$s</string>
+    <string name="rate_date">שער מ-%1$s</string>
+    <string name="rate_change">שינוי</string>
+    <string name="rate_field_label">1 %1$s ב-%2$s</string>
+    <string name="rate_needed">עדיין אין שער שמור. הזינו אותו, או התחברו לאינטרנט.</string>
+    <string name="share_summary_button">שיתוף סיכום</string>
+    <string name="share_summary_total">סך הכול: %1$s</string>
+    <string name="share_summary_payment">• %1$s ← %2$s: %3$s</string>
+    <string name="share_summary_footer">חושב ב-CSpend</string>
+    <string name="quick_add_target_label">הוספה אל</string>
+    <string name="quick_add_personal">אישי</string>
+    <string name="quick_add_group_note">שולם על ידך.</string>
+
+    <!-- Design pass -->
+    <string name="categories_tap_hint">הקישו על קטגוריה כדי לקבוע לה תקציב חודשי.</string>
+    <string name="settings_preferences_header">העדפות</string>
+    <string name="delete_recurring_personal_text">למחוק את התשלום הקבוע \"%1$s\"? הוצאות שכבר נוספו יישארו.</string>
+
+    <!-- Invite QR code -->
+    <string name="show_qr_button">הצגת קוד QR</string>
+    <string name="qr_scan_hint">סרקו במצלמה של כל טלפון כדי להצטרף. ייפתח CSpend, או דף ההורדה אם האפליקציה עדיין לא מותקנת.</string>
+    <string name="qr_code_description">קוד QR להצטרפות לקבוצה</string>
+    <string name="close_button">סגירה</string>
+
+    <!-- Currency change warning -->
+    <string name="currency_change_title">לשנות רק את הסמל?</string>
+    <string name="currency_change_text">הסכומים והתקציבים נשארים באותם מספרים ולא מומרים: %1$s הופך ל-%2$s. כדי להוסיף משהו ששולם במטבע אחר, בחרו את המטבע ליד הסכום כשאתם מוסיפים אותו.</string>
+    <string name="currency_change_anyway">לשנות בכל זאת</string>
+    <string name="currency_value_month">%1$s, החודש</string>
+    <string name="currency_value_trip">%1$s, לכל הטיול</string>
+
+    <!-- Quiet balances and the new tutorial -->
+    <string name="check_balances_button">בדיקת יתרות</string>
+    <string name="show_balances_title">הצגת יתרות</string>
+    <string name="show_balances_caption">מי חייב למי, ישר במסך הראשי. כשזה כבוי, הקישו על בדיקת יתרות.</string>
+    <string name="tut_welcome_title">ברוכים הבאים ל-CSpend</string>
+    <string name="tut_welcome_body">דרך פשוטה לראות לאן הכסף הולך. לבד או ביחד.</string>
+    <string name="tut_add_title">מוסיפים הוצאות</string>
+    <string name="tut_add_body">הקישו על + והזינו את הסכום. זה לוקח כמה שניות.</string>
+    <string name="tut_add_tip_widget">או הוסיפו ישר מהווידג\'ט במסך הבית</string>
+    <string name="tut_add_tip_recurring">שכירות או מינויים? הפכו אותם לקבועים והם יתווספו לבד</string>
+    <string name="tut_add_tip_undo">מחקתם משהו בטעות? הקישו על ביטול</string>
+    <string name="tut_budget_title">עומדים בתקציב</string>
+    <string name="tut_budget_body">קבעו תקציב חודשי וראו במבט אחד כמה נשאר.</string>
+    <string name="tut_budget_tip_category">הקישו על קטגוריה כדי לתת לה מגבלה משלה</string>
+    <string name="tut_budget_tip_months">החליקו הצידה כדי לראות חודשים קודמים</string>
+    <string name="tut_currency_title">כל מטבע</string>
+    <string name="tut_currency_body">שילמתם בחו\"ל? בחרו את המטבע ליד הסכום.</string>
+    <string name="tut_currency_tip_rate">השער של היום מתמלא לבד</string>
+    <string name="tut_currency_tip_saved">השער נשמר עם ההוצאה, כך שהוא לא משתנה אחר כך</string>
+    <string name="tut_groups_title">הוצאות משותפות</string>
+    <string name="tut_groups_body">צרו קבוצה לבית או לטיול. כל אחד מוסיף מה ששילם.</string>
+    <string name="tut_groups_tip_invite">מזמינים עם קישור או קוד QR</string>
+    <string name="tut_groups_tip_guests">מוסיפים חברים שאין להם את האפליקציה</string>
+    <string name="tut_groups_tip_offline">קבוצות דורשות כניסה חינמית. המעקב האישי עובד גם בלי אינטרנט</string>
+    <string name="tut_settle_title">התחשבנות</string>
+    <string name="tut_settle_body">CSpend מחשבת מי חייב למי, עם כמה שפחות העברות.</string>
+    <string name="tut_settle_tip_trips">בטיולים היתרות מוצגות תמיד</string>
+    <string name="tut_settle_tip_home">בקבוצות בית הן לא מוצגות. הקישו על בדיקת יתרות מתי שתרצו</string>
+
+    <!-- Currency picker -->
+    <string name="currency_search_hint">חיפוש: קוד, שם או מדינה</string>
+    <string name="currency_section_mine">המטבעות שלי</string>
+    <string name="currency_section_popular">נפוצים</string>
+    <string name="currency_section_all">כל המטבעות</string>
+    <string name="currency_search_none">לא נמצא מטבע כזה</string>
+    <string name="currency_no_daily_rate">אין שער יומי, מזינים ידנית</string>
+    <string name="currency_remove">הסרה מהמטבעות שלי</string>
+    <string name="rates_attribution">Rates By Exchange Rate API</string>
+
+    <!-- CSV export -->
+    <string name="csv_report_title">דוח הוצאות – %1$s</string>
+    <string name="csv_summary">סיכום</string>
+    <string name="csv_total_spent">סך ההוצאות</string>
+    <string name="csv_expense_count">מספר הוצאות</string>
+    <string name="csv_percentage">אחוז מהסך</string>
+    <string name="csv_all_expenses">כל ההוצאות</string>
+    <string name="csv_date">תאריך</string>
+    <string name="csv_notes">הערות</string>
+
+    <!-- Add person, widget default -->
+    <string name="add_person_button">הוספה או הזמנה</string>
+    <string name="add_person_invite_header">יש לו CSpend? הזמינו אותו</string>
+    <string name="add_person_guest_header">אין לו את האפליקציה? הוסיפו לפי שם</string>
+    <string name="quick_add_set_default">להגדיר כברירת מחדל</string>
+
+    <!-- Widget: who shares a group expense -->
+    <string name="you_label">אני</string>
+    <string name="split_summary">חלוקה בין: %1$s</string>
+    <string name="split_more">+%1$d</string>
+
+    <!-- Dashboard: groups button -->
+    <string name="groups_button">קבוצות</string>
+
+    <!-- Group share in the personal budget -->
+    <string name="group_shares_category">קבוצות וטיולים</string>
+    <string name="group_shares_your_share">החלק שלך</string>
+    <string name="group_shares_no_rate">חלק מהסכומים במטבע אחר ועדיין לא נספרים. התחברו לאינטרנט כדי להמיר אותם.</string>
+    <string name="group_shares_setting_title">בתקציב האישי שלי</string>
+
+    <!-- Group spending in the personal budget: modes -->
+    <string name="share_mode_off">כבוי</string>
+    <string name="share_mode_share">החלק שלי</string>
+    <string name="share_mode_full">כל מה ששילמתי</string>
+    <string name="share_mode_off_hint">הקבוצה הזו נשארת נפרדת מהתקציב האישי.</string>
+    <string name="share_mode_share_hint">החלק שלך בכל הוצאה, לא משנה מי שילם. התחשבנות לא נספרת.</string>
+    <string name="share_mode_full_hint">כל מה ששילמת, במלואו. כסף שאתם מחזירים או מקבלים בחזרה, רשמו בעצמכם כהוצאה או כהחזר.</string>
+    <string name="group_shares_you_paid">שילמת</string>
+</resources>
