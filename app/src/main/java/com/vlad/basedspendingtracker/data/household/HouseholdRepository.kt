@@ -6,6 +6,7 @@ import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
@@ -736,7 +737,8 @@ class HouseholdRepository(
         // "doesn't exist" here used to write a 0 budget over the real one on sync.
         val exists = try {
             targetRef.get().await().exists()
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w(TAG, "Budget check failed for $targetId", e)
             return false
         }
         if (exists) return true
@@ -749,7 +751,8 @@ class HouseholdRepository(
                 .get().await()
                 .documents.firstOrNull()
                 ?.toObject(HouseholdBudget::class.java)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            Log.w(TAG, "Previous budget lookup failed before $targetId", e)
             return false
         }
 
@@ -764,19 +767,23 @@ class HouseholdRepository(
         return true
     }
 
-    suspend fun updateBudgetLimit(householdId: String, year: Int, month: Int, newLimit: Double) {
-        ensureBudgetExists(householdId, year, month)
-        household(householdId).collection("budgets")
-            .document(budgetDocId(year, month))
-            .update("monthlyLimit", newLimit)
-            .await()
-    }
+    suspend fun updateBudgetLimit(householdId: String, year: Int, month: Int, newLimit: Double) =
+        writeBudgetField(householdId, year, month, "monthlyLimit", newLimit)
 
-    suspend fun updateCurrency(householdId: String, year: Int, month: Int, symbol: String) {
+    suspend fun updateCurrency(householdId: String, year: Int, month: Int, symbol: String) =
+        writeBudgetField(householdId, year, month, "currencySymbol", symbol)
+
+    /**
+     * Sets one field of a month's budget. A merge write, not update(): if
+     * ensureBudgetExists couldn't create the month (old group with no record
+     * for this month yet, or a failed lookup), update() would throw NOT_FOUND.
+     * A merge creates the record instead and never touches the other fields.
+     */
+    private suspend fun writeBudgetField(householdId: String, year: Int, month: Int, field: String, value: Any) {
         ensureBudgetExists(householdId, year, month)
         household(householdId).collection("budgets")
             .document(budgetDocId(year, month))
-            .update("currencySymbol", symbol)
+            .set(mapOf("year" to year, "month" to month, field to value), SetOptions.merge())
             .await()
     }
 }
