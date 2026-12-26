@@ -5,9 +5,12 @@ import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
 import com.vlad.basedspendingtracker.R
@@ -39,10 +42,42 @@ class AuthManager(private val appContext: Context) {
     /**
      * Shows the Google account picker and signs the user into Firebase.
      *
-     * [activityContext] must be an Activity — Credential Manager needs it to
+     * [activityContext] must be an Activity: Credential Manager needs it to
      * display UI. Passing an application context will fail.
      */
     suspend fun signInWithGoogle(activityContext: Context): Result<FirebaseUser> = runCatching {
+        val (credential, _) = pickGoogleAccount(activityContext)
+        auth.signInWithCredential(credential).await().user
+            ?: error("Sign-in succeeded but no user was returned")
+    }
+
+    /**
+     * Asks the user to confirm who they are by picking their Google account again
+     * (before deleting the account). Never switches users: if a different account
+     * is picked, the result is false and the current user stays signed in.
+     */
+    suspend fun confirmCurrentAccount(activityContext: Context): Result<Boolean> = runCatching {
+        val user = auth.currentUser ?: return@runCatching false
+        val (credential, email) = pickGoogleAccount(activityContext)
+        // Quick check first: no need to ask Firebase about an obviously different account
+        val currentEmail = user.email
+        if (currentEmail != null && !currentEmail.equals(email, ignoreCase = true)) return@runCatching false
+        try {
+            user.reauthenticate(credential).await()
+            // Make sure the next server call carries the new sign-in time
+            // (deleteAccount refuses an old one)
+            user.getIdToken(true).await()
+            true
+        } catch (e: FirebaseAuthException) {
+            if (e.errorCode == "ERROR_USER_MISMATCH") false else throw e
+        }
+    }
+
+    /**
+     * Shows the Google account picker. Returns the Firebase credential and the
+     * picked account's email. Signs nobody in by itself.
+     */
+    private suspend fun pickGoogleAccount(activityContext: Context): Pair<AuthCredential, String> {
         val credentialManager = CredentialManager.create(activityContext)
 
         val googleIdOption = GetGoogleIdOption.Builder()
@@ -57,7 +92,12 @@ class AuthManager(private val appContext: Context) {
             .addCredentialOption(googleIdOption)
             .build()
 
-        val response = credentialManager.getCredential(activityContext, request)
+        val response = try {
+            credentialManager.getCredential(activityContext, request)
+        } catch (_: NoCredentialException) {
+            // No Google account on this phone: say so plainly instead of a technical error
+            throw NoGoogleAccountException()
+        }
         val credential = response.credential
 
         require(
@@ -65,11 +105,8 @@ class AuthManager(private val appContext: Context) {
                 credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
         ) { "Unexpected credential type: ${credential.type}" }
 
-        val idToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
-        val firebaseCredential = GoogleAuthProvider.getCredential(idToken, null)
-
-        auth.signInWithCredential(firebaseCredential).await().user
-            ?: error("Sign-in succeeded but no user was returned")
+        val google = GoogleIdTokenCredential.createFrom(credential.data)
+        return GoogleAuthProvider.getCredential(google.idToken, null) to google.id
     }
 
     suspend fun signOut(activityContext: Context) {
@@ -81,3 +118,6 @@ class AuthManager(private val appContext: Context) {
         }
     }
 }
+
+/** Sign-in was tried on a phone with no Google account. */
+class NoGoogleAccountException : Exception("No Google account on this phone")

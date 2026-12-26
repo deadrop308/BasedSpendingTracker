@@ -18,6 +18,7 @@ import com.vlad.basedspendingtracker.ui.components.ListDivider
 import com.vlad.basedspendingtracker.ui.components.CardSection
 import androidx.compose.material.icons.filled.LockOpen
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Payments
 import com.vlad.basedspendingtracker.ui.formatAmountForInput
@@ -123,6 +124,7 @@ fun HouseholdSettingsScreen(
     var showClearDialog by remember { mutableStateOf(false) }
     var showLeaveDialog by remember { mutableStateOf(false) }
     var showCloseDialog by remember { mutableStateOf(false) }
+    var showNewCodeDialog by remember { mutableStateOf(false) }
     var showAddGuest by remember { mutableStateOf(false) }
     var guestToClaim by remember { mutableStateOf<Member?>(null) }
     val entitlement by viewModel.entitlement.collectAsState()
@@ -163,8 +165,10 @@ fun HouseholdSettingsScreen(
                 CardSection {
                     OutlinedTextField(
                         value = nameText,
-                        onValueChange = { nameText = it },
+                        // The server refuses longer names, so they can't be typed at all
+                        onValueChange = { nameText = it.take(MAX_GROUP_NAME_LENGTH) },
                         label = { Text(stringResource(R.string.group_name_label)) },
+                        supportingText = groupNameCounter(nameText),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -345,6 +349,20 @@ fun HouseholdSettingsScreen(
 
             // ---- Close / reopen (creator only) ----
             if (isCreator) {
+                // ---- New invite code: for a code that was shared too widely ----
+                if (!closed) {
+                    SectionTitle(R.string.new_invite_code_title, R.string.new_invite_code_subtitle)
+                    ListGroup {
+                        SettingRow(
+                            icon = Icons.Default.Refresh,
+                            title = stringResource(R.string.new_invite_code_button),
+                            value = household.inviteCode,
+                            onClick = { if (!isBusy) showNewCodeDialog = true }
+                        )
+                    }
+                    SectionDivider()
+                }
+
                 SectionTitle(
                     if (closed) R.string.reopen_group_title else R.string.close_group_title,
                     if (closed) R.string.reopen_group_subtitle else R.string.close_group_subtitle
@@ -497,6 +515,25 @@ fun HouseholdSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showCloseDialog = false }) {
+                    Text(stringResource(R.string.cancel_button))
+                }
+            }
+        )
+    }
+
+    if (showNewCodeDialog) {
+        AlertDialog(
+            onDismissRequest = { showNewCodeDialog = false },
+            title = { Text(stringResource(R.string.new_invite_code_dialog_title)) },
+            text = { Text(stringResource(R.string.new_invite_code_dialog_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.newInviteCode()
+                    showNewCodeDialog = false
+                }) { Text(stringResource(R.string.new_invite_code_confirm)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNewCodeDialog = false }) {
                     Text(stringResource(R.string.cancel_button))
                 }
             }

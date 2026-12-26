@@ -2,6 +2,15 @@
 
 Short records of why things are the way they are. Add new ones at the top.
 
+### 2026-12-26: Months follow each phone's own time zone
+An expense belongs to the month it falls in on the phone showing it. Members in different time zones can see an expense from just after midnight on the 1st in different months, so their month totals can differ slightly. Households almost always share a time zone, so this is accepted rather than storing a time zone per group. Revisit if trips across time zones report confusing month totals (trips use one timeline, so they aren't affected).
+
+### 2026-12-26: A subscription stays with the account that bought it
+Deleting a CSpend account doesn't cancel a Google Play subscription, and the purchase stays tied to the deleted account's ID, so a new account made with the same Google account can't restore it. Linking them would mean keeping data about deleted accounts, which the privacy policy rules out. The app and the delete page tell people to cancel in Google Play first.
+
+### 2026-12-26: Invite codes are 8 characters, with a guessing guard
+New groups get 8-character codes (about a trillion combinations, cryptographically random). Groups made earlier keep their 6-character codes, so the app, the join page and `joinHousehold` accept both. Each account can try 10 wrong codes per hour (`joinAttempts/{uid}`, server only). The creator can replace a code that was shared too widely (`newInviteCode`). Turning on App Check enforcement later adds a second layer.
+
 ### 2026-12-25: Budget writes use merge, not update
 `update()` throws `NOT_FOUND` when this month's `budgets/{yyyy_MM}` document doesn't exist yet (older groups, or a failed existence check). `set(..., SetOptions.merge())` creates it when missing and only touches the given field otherwise.
 

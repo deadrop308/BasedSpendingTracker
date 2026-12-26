@@ -206,9 +206,19 @@ export const sweepExpiredSubscriptions = onSchedule(
         const tokens = await db.collection("playTokens").where("uid", "==", uid).get();
         let stillPremium = false;
         for (const t of tokens.docs) {
-          const result = await syncSubscription(uid, String(t.data().token));
-          if (result.premium) { stillPremium = true; break; }
+          // One bad token (say, a long-expired one Google no longer knows) must
+          // not stop the others from being checked, or the user from being updated
+          try {
+            const result = await syncSubscription(uid, String(t.data().token));
+            if (result.premium) { stillPremium = true; break; }
+          } catch (e) {
+            logger.warn("Sweep couldn't check a purchase", { uid, error: String(e) });
+          }
         }
+        // Their paid period has already ended (premiumUntil is in the past), so
+        // the app already treats them as free. This only makes the flag and the
+        // group locks match. A renewal we missed is restored by the next Play
+        // notification or app start.
         if (!stillPremium) {
           await userDoc.ref.set({ premium: false, premiumUntil: 0, updatedAt: now }, { merge: true });
           await applyEntitlement(uid);

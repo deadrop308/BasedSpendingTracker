@@ -6,6 +6,9 @@ import com.google.firebase.functions.FirebaseFunctionsException
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseUser
 import com.vlad.basedspendingtracker.data.auth.AuthManager
@@ -18,6 +21,10 @@ import com.vlad.basedspendingtracker.data.household.HouseholdCategory
 import com.vlad.basedspendingtracker.data.household.HouseholdExpense
 import com.vlad.basedspendingtracker.data.household.HouseholdRecurring
 import com.vlad.basedspendingtracker.data.household.HouseholdRepository
+import com.vlad.basedspendingtracker.data.household.NeedsConnectionException
+import com.vlad.basedspendingtracker.util.CurrentMonth
+import com.vlad.basedspendingtracker.data.NetworkStatus
+import com.vlad.basedspendingtracker.data.OfflineException
 import com.vlad.basedspendingtracker.data.household.Member
 import com.vlad.basedspendingtracker.data.household.PlanConfig
 import com.vlad.basedspendingtracker.data.rates.ForeignAmount
@@ -37,6 +44,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -46,10 +55,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
 import kotlin.math.abs
 
+// How long the group list may stay on a spinner before saying it can't load
+private const val GROUP_LIST_TIMEOUT_MS = 8_000L
+
 /** What the group list screen should show. */
 sealed interface HouseholdUiState {
     data object Loading : HouseholdUiState
     data object SignedOut : HouseholdUiState
+    /** No answer for a while: offline with nothing cached, or the list failed to load. */
+    data object Unavailable : HouseholdUiState
     /** Signed in. [groups] can be empty: the user hasn't created or joined one yet. */
     data class Ready(val groups: List<Household>) : HouseholdUiState
 }
@@ -58,7 +72,10 @@ sealed interface HouseholdUiState {
 class HouseholdViewModel(
     private val repository: HouseholdRepository,
     private val authManager: AuthManager,
-    private val billing: BillingManager
+    private val billing: BillingManager,
+    private val network: NetworkStatus,
+    // Survives Android killing the app in the background (see selectedId)
+    private val savedState: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
     // ---------------------------------------------------------------------
@@ -68,17 +85,35 @@ class HouseholdViewModel(
     val user: StateFlow<FirebaseUser?> = authManager.authState
         .stateIn(viewModelScope, SharingStarted.Eagerly, authManager.currentUser)
 
-    val uiState: StateFlow<HouseholdUiState> = user
-        .flatMapLatest { u ->
+    // Bumped by "Try again" to restart the group list listener
+    private val groupListAttempt = MutableStateFlow(0)
+
+    val uiState: StateFlow<HouseholdUiState> = combine(user, groupListAttempt) { u, _ -> u }
+        .flatMapLatest<FirebaseUser?, HouseholdUiState> { u ->
             if (u == null) {
                 flowOf(HouseholdUiState.SignedOut)
             } else {
-                repository.observeMyHouseholds(u.uid)
-                    .map<List<Household>, HouseholdUiState> { HouseholdUiState.Ready(it) }
-                    .onStart { emit(HouseholdUiState.Loading) }
+                channelFlow<HouseholdUiState> {
+                    send(HouseholdUiState.Loading)
+                    // No answer yet: say so instead of spinning forever. A late answer
+                    // (back online) still replaces it.
+                    val timer = launch {
+                        delay(GROUP_LIST_TIMEOUT_MS)
+                        send(HouseholdUiState.Unavailable)
+                    }
+                    repository.observeMyHouseholds(u.uid).collect { groups ->
+                        timer.cancel()
+                        send(HouseholdUiState.Ready(groups))
+                    }
+                }
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, HouseholdUiState.Loading)
+
+    /** "Try again" after the group list couldn't load. */
+    fun retryGroupList() {
+        groupListAttempt.value++
+    }
 
     /** Every group the user is in. Null while loading. Empty when signed out. */
     private val groups: StateFlow<List<Household>?> = uiState
@@ -86,6 +121,7 @@ class HouseholdViewModel(
             when (state) {
                 HouseholdUiState.Loading -> null
                 HouseholdUiState.SignedOut -> emptyList()
+                HouseholdUiState.Unavailable -> null
                 is HouseholdUiState.Ready -> state.groups
             }
         }
@@ -93,7 +129,9 @@ class HouseholdViewModel(
 
     // The group whose screens are open. Everything below (members, expenses,
     // budgets...) follows this one group, so only it is ever loaded.
-    private val selectedId = MutableStateFlow<String?>(null)
+    // Kept in the saved state: after Android kills the app, a restored sub-screen
+    // (add expense, settings...) still knows its group instead of bouncing to the list.
+    private val selectedId: MutableStateFlow<String?> = savedState.getMutableStateFlow("selectedGroupId", null)
 
     /** Opens [householdId] for the group screens. */
     fun selectHousehold(householdId: String) {
@@ -190,12 +228,12 @@ class HouseholdViewModel(
     fun getBudget(month: Int, year: Int): Flow<HouseholdBudget?> = householdId
         .flatMapLatest { id -> if (id == null) flowOf(null) else repository.observeBudget(id, month, year) }
 
-    val currentMonthBudget: StateFlow<HouseholdBudget?> = run {
-        val cal = Calendar.getInstance()
-        forGroup<HouseholdBudget?>(null) {
-            repository.observeBudget(it, cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
-        }.stateIn(viewModelScope, perGroup, null)
-    }
+    // Follows the calendar when the app stays open into a new month
+    val currentMonthBudget: StateFlow<HouseholdBudget?> = CurrentMonth.value
+        .flatMapLatest { (year, month) ->
+            forGroup<HouseholdBudget?>(null) { repository.observeBudget(it, month, year) }
+        }
+        .stateIn(viewModelScope, perGroup, null)
 
     /**
      * The open group's currency: a trip's own, or a household's current month.
@@ -228,7 +266,8 @@ class HouseholdViewModel(
     /** Short messages for the user about purchases; shown as toasts by the app. */
     enum class Notice {
         PURCHASE_PENDING, PURCHASE_FAILED, PLUS_ACTIVE, OTHER_ACCOUNT, NOTHING_TO_RESTORE,
-        ACCOUNT_DELETED, WRONG_ACCOUNT_CHOSEN, GUEST_IN_USE
+        ACCOUNT_DELETED, WRONG_ACCOUNT_CHOSEN, GUEST_IN_USE, TOO_MANY_JOIN_ATTEMPTS,
+        NEEDS_CONNECTION
     }
 
     private val _notices = Channel<Notice>(Channel.BUFFERED)
@@ -291,7 +330,7 @@ class HouseholdViewModel(
         } catch (e: Exception) {
             val reason = ((e as? FirebaseFunctionsException)?.details as? Map<*, *>)?.get("reason")
             if (reason == "other_account") _notices.send(Notice.OTHER_ACCOUNT)
-            else _error.value = e.message ?: e.javaClass.simpleName
+            else _error.value = messageFor(e)
         } finally {
             _isBusy.value = false
         }
@@ -304,24 +343,35 @@ class HouseholdViewModel(
     private val _isBusy = MutableStateFlow(false)
     val isBusy: StateFlow<Boolean> = _isBusy.asStateFlow()
 
-    private val _error = MutableStateFlow<String?>(null)
-    val error: StateFlow<String?> = _error.asStateFlow()
+    /** Translated messages only: raw exception text is English and technical. */
+    private val _error = MutableStateFlow<UiMessage?>(null)
+    val error: StateFlow<UiMessage?> = _error.asStateFlow()
 
     fun clearError() { _error.value = null }
 
-    private fun runBusy(block: suspend () -> Unit) {
+    /**
+     * Actions that wait for the server (Cloud Functions, sign-in), with the busy
+     * spinner. [needsNetwork]: offline, fail at once with "You're offline" instead
+     * of spinning until the call times out.
+     */
+    private fun runBusy(needsNetwork: Boolean = true, block: suspend () -> Unit) {
         viewModelScope.launch {
             _isBusy.value = true
             try {
+                if (needsNetwork && !network.isOnline()) throw OfflineException()
                 block()
             } catch (_: GetCredentialCancellationException) {
                 // User closed the account picker — not an error worth showing
             } catch (e: Exception) {
+                val reason = ((e as? FirebaseFunctionsException)?.details as? Map<*, *>)?.get("reason")
                 if (HouseholdRepository.isFreeLimitError(e)) {
                     // Free plan used up: offer CSpend Plus instead of an error
                     openPaywall()
+                } else if (reason == "too_many_attempts") {
+                    // Too many wrong invite codes in an hour (the server's guessing guard)
+                    _notices.send(Notice.TOO_MANY_JOIN_ATTEMPTS)
                 } else {
-                    _error.value = e.message ?: e.javaClass.simpleName
+                    _error.value = messageFor(e)
                 }
             } finally {
                 _isBusy.value = false
@@ -341,8 +391,11 @@ class HouseholdViewModel(
                 block()
             } catch (e: CancellationException) {
                 throw e
+            } catch (_: NeedsConnectionException) {
+                // Deleting a category or all history offline would only reach part of the data
+                _notices.send(Notice.NEEDS_CONNECTION)
             } catch (e: Exception) {
-                _error.value = e.message ?: e.javaClass.simpleName
+                _error.value = messageFor(e)
             }
         }
     }
@@ -357,6 +410,8 @@ class HouseholdViewModel(
                     BillingManager.PurchaseEvent.Pending -> _notices.send(Notice.PURCHASE_PENDING)
                     is BillingManager.PurchaseEvent.Failed -> _notices.send(Notice.PURCHASE_FAILED)
                     BillingManager.PurchaseEvent.Cancelled -> Unit
+                    // Already subscribed: restore it, with a message either way
+                    BillingManager.PurchaseEvent.AlreadyOwned -> restorePurchases(announce = true)
                 }
             }
         }
@@ -423,7 +478,7 @@ class HouseholdViewModel(
         authManager.signInWithGoogle(activityContext).getOrThrow()
     }
 
-    fun signOut(activityContext: Context) = runBusy {
+    fun signOut(activityContext: Context) = runBusy(needsNetwork = false) {
         authManager.signOut(activityContext)
     }
 
@@ -435,9 +490,10 @@ class HouseholdViewModel(
      * pick a different account, nothing is deleted.
      */
     fun deleteAccount(activityContext: Context) = runBusy {
-        val before = currentUserId ?: return@runBusy
-        val after = authManager.signInWithGoogle(activityContext).getOrThrow().uid
-        if (after != before) {
+        if (currentUserId == null) return@runBusy
+        // Confirms without signing in: picking another account by mistake must not
+        // switch this phone over to that account
+        if (!authManager.confirmCurrentAccount(activityContext).getOrThrow()) {
             _notices.send(Notice.WRONG_ACCOUNT_CHOSEN)
             return@runBusy
         }
@@ -459,6 +515,12 @@ class HouseholdViewModel(
     fun setArchived(archived: Boolean) {
         val id = household.value?.id ?: return
         runBusy { repository.setArchived(id, archived) }
+    }
+
+    /** Gives the open group a new invite code; the old one stops working. Creator only. */
+    fun newInviteCode() {
+        val id = household.value?.id ?: return
+        runBusy { repository.newInviteCode(id) }
     }
 
     fun joinHousehold(inviteCode: String) = runBusy {
@@ -825,12 +887,13 @@ fun HouseholdExpense.isInMonth(month: Int, year: Int): Boolean =
 class HouseholdViewModelFactory(
     private val repository: HouseholdRepository,
     private val authManager: AuthManager,
-    private val billing: BillingManager
+    private val billing: BillingManager,
+    private val network: NetworkStatus
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+    override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
         if (modelClass.isAssignableFrom(HouseholdViewModel::class.java)) {
-            return HouseholdViewModel(repository, authManager, billing) as T
+            return HouseholdViewModel(repository, authManager, billing, network, extras.createSavedStateHandle()) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
     }

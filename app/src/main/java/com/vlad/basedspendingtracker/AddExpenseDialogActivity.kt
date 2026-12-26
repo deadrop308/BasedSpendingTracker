@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -26,6 +27,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.vlad.basedspendingtracker.data.database.AppDatabase
+import com.vlad.basedspendingtracker.util.CurrentMonth
 import com.vlad.basedspendingtracker.data.entity.Category
 import com.vlad.basedspendingtracker.data.household.Household
 import com.vlad.basedspendingtracker.data.household.HouseholdCategory
@@ -41,10 +43,21 @@ import com.vlad.basedspendingtracker.viewmodel.MainViewModelFactory
 import com.vlad.basedspendingtracker.ui.categoryDisplayName
 import com.vlad.basedspendingtracker.ui.filterAmountInput
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.CancellationException
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalResources
+import com.vlad.basedspendingtracker.data.NetworkStatus
+import com.vlad.basedspendingtracker.viewmodel.messageFor
+
+// How long a group expense from the widget waits for the server before closing anyway
+private const val SERVER_WAIT_MS = 5_000L
 
 class AddExpenseDialogActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The process may have been alive since last month (the budget's currency follows it)
+        CurrentMonth.refresh()
 
         // Make activity transparent
         window.setBackgroundDrawableResource(android.R.color.transparent)
@@ -110,16 +123,41 @@ fun QuickAddExpenseDialog(
     // "Set as default": the group or trip the widget opens on. Null = Personal.
     var defaultId by remember { mutableStateOf(QuickAddDefault.get(context)) }
 
+    val network = remember { NetworkStatus(context) }
+    val resources = LocalResources.current
+
     LaunchedEffect(groupRepository) {
         if (groupRepository != null && userId != null) {
-            groups = runCatching { groupRepository.quickAddGroups(userId) }.getOrDefault(emptyList())
+            groups = runCatching { groupRepository.quickAddGroups(userId) }.getOrNull().orEmpty()
             // Open on the default if it's still one of your open groups; if it was
             // closed or left, Personal it is (the setting stays until changed)
             if (target == null) target = groups.firstOrNull { it.id == defaultId }
+
+            // The phone's copy can be days old (left on another phone, closed, paused):
+            // check with the server in the background when online, so an expense never
+            // goes to a group that would refuse it
+            if (network.isOnline()) {
+                val fresh = runCatching { groupRepository.quickAddGroups(userId, fresh = true) }.getOrNull()
+                if (fresh != null) {
+                    groups = fresh
+                    val current = target
+                    if (current != null) {
+                        target = fresh.firstOrNull { it.id == current.id }
+                        if (target == null) {
+                            Toast.makeText(
+                                context,
+                                resources.getString(R.string.widget_group_unavailable, current.name),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            }
         }
     }
     // Who shares a group expense: everyone, until you untick someone
     var splitIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var selectedGroupCategory by remember { mutableStateOf<HouseholdCategory?>(null) }
     var splitOpen by remember { mutableStateOf(false) }
 
     LaunchedEffect(target) {
@@ -128,16 +166,28 @@ fun QuickAddExpenseDialog(
         val group = target ?: return@LaunchedEffect
         groupDetails = runCatching { groupRepository?.quickAddDetails(group) }.getOrNull()
         splitIds = groupDetails?.members.orEmpty().map { it.id }.toSet()
+
+        // Then the server's current people and categories (someone left, a category
+        // was deleted), keeping the user's ticks for people who are still there
+        if (network.isOnline()) {
+            val fresh = runCatching { groupRepository?.quickAddDetails(group, fresh = true) }.getOrNull()
+            if (fresh != null) {
+                val shownIds = groupDetails?.members.orEmpty().map { it.id }.toSet()
+                val freshIds = fresh.members.map { it.id }.toSet()
+                splitIds = if (splitIds == shownIds) freshIds else splitIds intersect freshIds
+                if (selectedGroupCategory?.id !in fresh.categories.map { it.id }) selectedGroupCategory = null
+                groupDetails = fresh
+            }
+        }
     }
 
-    var amount by remember { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<Category?>(null) }
-    var selectedGroupCategory by remember { mutableStateOf<HouseholdCategory?>(null) }
-    var notes by remember { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
     var expanded by remember { mutableStateOf(false) }
     var targetExpanded by remember { mutableStateOf(false) }
     var showError by remember { mutableStateOf(false) }
-    var isRefund by remember { mutableStateOf(false) }
+    var isRefund by rememberSaveable { mutableStateOf(false) }
 
     val currencySymbol = target?.let { groupDetails?.currencySymbol ?: it.currencySymbol } ?: personalCurrency
     val personalLabel = stringResource(R.string.quick_add_personal)
@@ -394,17 +444,28 @@ fun QuickAddExpenseDialog(
                                 if (group == null) {
                                     // Each step finishes before the next starts:
                                     // save, catch up recurring payments, refresh the widget, close.
-                                    viewModel.addExpenseNow(
+                                    val saved = viewModel.addExpenseNow(
                                         amount = signed,
                                         categoryId = selectedCategory!!.id,
                                         date = System.currentTimeMillis(),
                                         notes = notes
                                     )
+                                    if (!saved) {
+                                        // Say so and stay open, rather than closing as if it worked
+                                        Toast.makeText(context, resources.getString(R.string.error_save_failed), Toast.LENGTH_LONG).show()
+                                        isSaving = false
+                                        return@launch
+                                    }
                                     viewModel.checkAndResetBudgetIfNewMonth(context)
                                 } else {
                                     // Saved on the phone at once; uploads when online.
                                     // Paid by you, split between the people ticked (everyone by default).
-                                    runCatching {
+                                    // Online, wait a few seconds for the server: if it refuses
+                                    // (closed or paused group, no longer a member), say so and
+                                    // stay open instead of the expense quietly vanishing later.
+                                    // Offline (or slow), close right away: it uploads later.
+                                    val online = network.isOnline()
+                                    val save: suspend () -> Unit = {
                                         groupRepository?.addExpense(
                                             householdId = group.id,
                                             amount = signed,
@@ -416,8 +477,24 @@ fun QuickAddExpenseDialog(
                                                 .filter { it in splitIds }
                                                 .takeIf { it.isNotEmpty() }
                                                 ?: listOfNotNull(userId),
-                                            waitForServer = false
+                                            waitForServer = online
                                         )
+                                    }
+                                    // A timeout only stops the waiting: the expense stays saved
+                                    // on the phone and still uploads
+                                    val result = runCatching {
+                                        if (online) withTimeoutOrNull(SERVER_WAIT_MS) { save() } else save()
+                                    }
+                                    val error = result.exceptionOrNull()
+                                    if (error != null && error !is CancellationException) {
+                                        val message = messageFor(error)
+                                        Toast.makeText(
+                                            context,
+                                            resources.getString(message.id, *message.args.toTypedArray()),
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        isSaving = false
+                                        return@launch
                                     }
                                 }
                                 onFinished()

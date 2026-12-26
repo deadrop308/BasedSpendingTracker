@@ -13,10 +13,21 @@ import com.vlad.basedspendingtracker.data.repository.SpendingRepository
 import com.vlad.basedspendingtracker.util.daysInMonth
 import com.vlad.basedspendingtracker.util.isInMonth
 import com.vlad.basedspendingtracker.util.previousMonth
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import com.vlad.basedspendingtracker.util.CurrentMonth
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import android.util.Log
+import com.vlad.basedspendingtracker.R
 import java.util.Calendar
 
 /**
@@ -28,22 +39,44 @@ class MainViewModel(
     private val onDataChanged: () -> Unit = {}
 ) : ViewModel() {
 
+    private companion object {
+        // Shared by every MainViewModel in the process (the app and the widget dialog)
+        val checkLock = Mutex()
+    }
+
     // Expose data from repository
     val allCategories: Flow<List<Category>> = repository.allCategories
     val allExpenses: Flow<List<Expense>> = repository.allExpenses
     fun getBudget(month: Int, year: Int): Flow<Budget?> = repository.getBudget(month, year)
 
-    // Helper for current month
-    val currentMonthBudget: Flow<Budget?> = repository.getCurrentMonthBudget()
+    // This month's budget; follows the calendar when the app stays open into a new month
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val currentMonthBudget: Flow<Budget?> = CurrentMonth.value
+        .flatMapLatest { (year, month) -> repository.getBudget(month, year) }
 
     /** How many monthly budgets exist. 0 means onboarding hasn't been completed. */
     val budgetCount: Flow<Int> = repository.budgetCount
 
-    /** Runs a database write, then refreshes the widget once it has actually finished. */
+    /** Short messages for the user (string resources), e.g. a save that failed. */
+    private val _errors = MutableSharedFlow<Int>(extraBufferCapacity = 1)
+    val errors: SharedFlow<Int> = _errors.asSharedFlow()
+
+    /**
+     * Runs a database write, then refreshes the widget once it has actually finished.
+     * A failed write (say, Undo for an expense whose category was deleted meanwhile)
+     * shows a message instead of crashing the app.
+     */
     private fun write(block: suspend () -> Unit) {
         viewModelScope.launch {
-            block()
-            onDataChanged()
+            try {
+                block()
+                onDataChanged()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("MainViewModel", "Database write failed", e)
+                _errors.tryEmit(R.string.error_save_failed)
+            }
         }
     }
 
@@ -56,10 +89,8 @@ class MainViewModel(
         repository.deleteCategory(deletedCategory)
     }
 
-    fun updateCategoryBudget(categoryId: Int, budget: Double?) {
-        viewModelScope.launch {
-            repository.updateCategoryBudget(categoryId, budget)
-        }
+    fun updateCategoryBudget(categoryId: Int, budget: Double?) = write {
+        repository.updateCategoryBudget(categoryId, budget)
     }
 
     /** [original]: set when it was paid in another currency ([amount] is already converted). */
@@ -72,10 +103,18 @@ class MainViewModel(
      * has been told to refresh. Used by the widget's quick-add dialog, which closes
      * right afterwards and would otherwise cancel the save.
      */
-    suspend fun addExpenseNow(amount: Double, categoryId: Int, date: Long, notes: String = "") {
-        insertExpense(amount, categoryId, date, notes)
-        onDataChanged()
-    }
+    suspend fun addExpenseNow(amount: Double, categoryId: Int, date: Long, notes: String = ""): Boolean =
+        try {
+            insertExpense(amount, categoryId, date, notes)
+            onDataChanged()
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // E.g. its category was deleted while the dialog was open
+            Log.w("MainViewModel", "Quick-add save failed", e)
+            false
+        }
 
     private suspend fun insertExpense(
         amount: Double,
@@ -151,7 +190,9 @@ class MainViewModel(
      * fell due since the last check. Suspends until all of it is saved, so callers
      * can safely refresh the widget or close afterwards.
      */
-    suspend fun checkAndResetBudgetIfNewMonth(context: Context) {
+    suspend fun checkAndResetBudgetIfNewMonth(context: Context) = checkLock.withLock {
+        // One at a time across the app (resume, widget): two overlapping runs could
+        // both see a payment as missing and add it twice
         val calendar = Calendar.getInstance()
         val currentMonth = calendar.get(Calendar.MONTH) + 1
         val currentYear = calendar.get(Calendar.YEAR)
@@ -200,7 +241,7 @@ class MainViewModel(
             }
         }
 
-        lastCheckManager.updateLastCheckDate()
+        lastCheckManager.updateLastCheckDate(datesToCheck.last())
     }
 
     private fun recurringNote(name: String, notes: String): String =
@@ -270,10 +311,8 @@ class MainViewModel(
         // Otherwise it's created on its day by checkAndResetBudgetIfNewMonth
     }
 
-    fun deleteRecurringExpense(recurringExpense: RecurringExpense) {
-        viewModelScope.launch {
-            repository.deleteRecurringExpense(recurringExpense)
-        }
+    fun deleteRecurringExpense(recurringExpense: RecurringExpense) = write {
+        repository.deleteRecurringExpense(recurringExpense)
     }
 
     // Statistics functions

@@ -57,6 +57,7 @@ export const deleteAccount = onCall({ region: REGION, timeoutSeconds: 300 }, asy
   const batch = db.batch();
   tokens.docs.forEach((t) => batch.delete(t.ref));
   batch.delete(db.collection("users").doc(uid));
+  batch.delete(db.collection("joinAttempts").doc(uid));
   await batch.commit();
 
   try {

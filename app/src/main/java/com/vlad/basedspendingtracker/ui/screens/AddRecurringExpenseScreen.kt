@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
@@ -48,11 +49,13 @@ fun AddRecurringExpenseScreen(
     val budget by viewModel.currentMonthBudget.collectAsState(initial = null)
     val currencySymbol = budget?.currencySymbol ?: "$"
 
-    var name by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<Category?>(null) }
-    var notes by remember { mutableStateOf("") }
-    var dayOfMonthText by remember { mutableStateOf("1") }
+    // Saveable: what was typed survives rotation and dark mode switching
+    var name by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var selectedCategoryId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val selectedCategory = categories.find { it.id == selectedCategoryId }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var dayOfMonthText by rememberSaveable { mutableStateOf("1") }
     var isDayFieldFocused by remember { mutableStateOf(false) }
     var showError by remember { mutableStateOf(false) }
 
@@ -108,7 +111,7 @@ fun AddRecurringExpenseScreen(
                 selected = selectedCategory,
                 isError = showError && selectedCategory == null,
                 onSelected = {
-                    selectedCategory = it
+                    selectedCategoryId = it.id
                     showError = false
                 }
             )

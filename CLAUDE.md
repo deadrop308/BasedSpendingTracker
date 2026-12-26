@@ -32,7 +32,7 @@ app/src/main/java/com/vlad/basedspendingtracker/
   viewmodel/       MainViewModel (personal), HouseholdViewModel (groups)
   AddExpenseDialogActivity.kt  widget quick-add dialog
   BudgetWidgetProvider.kt      home screen widget
-functions/src/     createHousehold, joinHousehold, leaveHousehold, setHouseholdClosed,
+functions/src/     createHousehold, joinHousehold, newInviteCode, leaveHousehold, setHouseholdClosed,
                    claimGuest, deleteAccount, verifyPurchase, onPlayNotification,
                    sweepExpiredSubscriptions
 firestore.rules    security rules (deploy with `firebase deploy --only firestore:rules`)

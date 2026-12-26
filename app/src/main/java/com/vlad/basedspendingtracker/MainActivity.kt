@@ -60,6 +60,13 @@ import com.vlad.basedspendingtracker.viewmodel.HouseholdUiState
 import com.vlad.basedspendingtracker.viewmodel.HouseholdViewModel
 import com.vlad.basedspendingtracker.viewmodel.HouseholdViewModelFactory
 import com.vlad.basedspendingtracker.ui.formatMoney
+import com.vlad.basedspendingtracker.ui.components.DollarCurrencyCheck
+import com.vlad.basedspendingtracker.util.CurrentMonth
+import com.vlad.basedspendingtracker.data.NetworkStatus
+import androidx.compose.ui.platform.LocalResources
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.vlad.basedspendingtracker.data.rates.CurrencyCodes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.CircularProgressIndicator
@@ -128,16 +135,19 @@ fun AppNavigation(
             HouseholdViewModelFactory(
                 HouseholdRepository(),
                 AuthManager(context.applicationContext),
-                BillingManager(context.applicationContext)
+                BillingManager(context.applicationContext),
+                NetworkStatus(context.applicationContext)
             )
         }
     )
 
-    // One place to surface group errors (bad invite code, no connection, etc.)
+    // One place to surface group errors (bad invite code, no connection, etc.),
+    // always as translated text
+    val resources = LocalResources.current
     val householdError by householdViewModel.error.collectAsState()
     LaunchedEffect(householdError) {
         householdError?.let {
-            Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+            Toast.makeText(context, resources.getString(it.id, *it.args.toTypedArray()), Toast.LENGTH_LONG).show()
             householdViewModel.clearError()
         }
     }
@@ -145,7 +155,23 @@ fun AppNavigation(
     // Initialize default categories
     LaunchedEffect(Unit) {
         viewModel.initializeDefaultCategories()
-        viewModel.checkAndResetBudgetIfNewMonth(context)
+    }
+
+    // A personal save that failed (instead of crashing)
+    LaunchedEffect(Unit) {
+        viewModel.errors.collect { text ->
+            Toast.makeText(context, resources.getString(text), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    // Every time the app comes to the front (including the first time): Android can
+    // keep it alive for days, so a new day's recurring payments and a new month's
+    // budget must not wait for a restart. Cheap when nothing changed.
+    val resumeScope = rememberCoroutineScope()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        CurrentMonth.refresh()
+        resumeScope.launch { viewModel.checkAndResetBudgetIfNewMonth(context) }
+        householdViewModel.refreshMaintenance()
     }
 
     val budget by viewModel.currentMonthBudget.collectAsState(initial = null)
@@ -178,7 +204,9 @@ fun AppNavigation(
                     monthlyLimit = 0.0,
                     currentMonth = calendar.get(Calendar.MONTH) + 1,
                     currentYear = calendar.get(Calendar.YEAR),
-                    currencySymbol = currency.symbol
+                    // Not currency.symbol: for the Mexican peso, Canadian dollar and
+                    // others that's a plain "$", which would later convert as US dollars
+                    currencySymbol = CurrencyCodes.storageSymbolFor(currency.currencyCode)
                 )
             }
         )
@@ -215,10 +243,18 @@ fun AppNavigation(
                     HouseholdViewModel.Notice.ACCOUNT_DELETED -> R.string.account_deleted_notice
                     HouseholdViewModel.Notice.WRONG_ACCOUNT_CHOSEN -> R.string.delete_account_wrong_account
                     HouseholdViewModel.Notice.GUEST_IN_USE -> R.string.guest_in_use
+                    HouseholdViewModel.Notice.TOO_MANY_JOIN_ATTEMPTS -> R.string.join_too_many_attempts
+                    HouseholdViewModel.Notice.NEEDS_CONNECTION -> R.string.needs_connection
                 }
-                Toast.makeText(context, context.getString(text), Toast.LENGTH_LONG).show()
+                Toast.makeText(context, resources.getString(text), Toast.LENGTH_LONG).show()
             }
         }
+
+        // Budgets saved as a plain "$" by older versions: ask once which dollar it is
+        DollarCurrencyCheck(
+            budgetSymbol = budget?.currencySymbol,
+            onChoose = { symbol -> viewModel.updateCurrency(symbol) }
+        )
 
         NavHost(
             navController = navController,
@@ -400,8 +436,11 @@ fun AppNavigation(
             composable("household_group/{householdId}") { backStackEntry ->
                 val householdId = backStackEntry.arguments?.getString("householdId")
                 // Select during composition, not in an effect, so RequireHousehold
-                // already sees the selection on this first frame
-                remember(householdId) { householdId?.let { householdViewModel.selectHousehold(it) } }
+                // already sees the selection on this first frame (once per ID)
+                remember(householdId) {
+                    householdId?.let { householdViewModel.selectHousehold(it) }
+                    householdId
+                }
                 RequireHousehold(householdViewModel, navController) { household ->
                     HouseholdDashboardScreen(
                         viewModel = householdViewModel,

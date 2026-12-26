@@ -8,6 +8,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
+import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import com.vlad.basedspendingtracker.util.monthRangeMillis
@@ -41,7 +43,10 @@ class HouseholdRepository(
         const val FUNCTIONS_REGION = "europe-west1"
 
 
-        private const val GUEST_ID_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        // Writes per batch, safely under Firestore's limit of 500
+        private const val BATCH_LIMIT = 400
+
+        private const val GUEST_ID_CHARS ="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
         fun budgetDocId(year: Int, month: Int): String =
             String.format(Locale.US, "%04d_%02d", year, month)
@@ -62,10 +67,16 @@ class HouseholdRepository(
     val uid: String?
         get() = auth.currentUser?.uid
 
+    /**
+     * The name stored on what this user adds. A Google account without a name
+     * falls back to the part of the email before "@": every member sees this
+     * name, so never the whole address, and never a fixed English word.
+     * Must match displayNameOf in functions/src/groups.ts.
+     */
     val displayName: String
         get() = auth.currentUser?.displayName?.takeIf { it.isNotBlank() }
-            ?: auth.currentUser?.email
-            ?: "Member"
+            ?: auth.currentUser?.email?.substringBefore('@')?.takeIf { it.isNotBlank() }
+            ?: ""
 
     // ---------------------------------------------------------------------
     // Observing
@@ -80,8 +91,11 @@ class HouseholdRepository(
             .whereArrayContains("memberIds", userId)
             .addSnapshotListener { snapshot, error ->
                 if (error != null) {
+                    // Not "no groups": sending an empty list would bounce open group
+                    // screens and zero the group share in the personal budget and the
+                    // widget. Keep the last good list; with none yet, the group screen
+                    // says it can't load (HouseholdUiState.Unavailable).
                     Log.w(TAG, "Group list listener failed", error)
-                    trySend(emptyList())
                     return@addSnapshotListener
                 }
                 // An empty result served only from the local cache doesn't mean
@@ -338,6 +352,16 @@ class HouseholdRepository(
             .await()
     }
 
+    /**
+     * Replaces the group's invite code (creator only, on the server). The old code
+     * and link stop working; the group listener picks up the new one.
+     */
+    suspend fun newInviteCode(householdId: String) {
+        functions.getHttpsCallable("newInviteCode")
+            .call(hashMapOf("householdId" to householdId))
+            .await()
+    }
+
     /** Show or hide balances on a household's dashboard (one setting for the whole group). */
     suspend fun setShowBalances(householdId: String, show: Boolean) {
         household(householdId).update("showBalances", show).await()
@@ -438,28 +462,37 @@ class HouseholdRepository(
     // Widget quick-add: cache first, so the dialog never waits on the network
     // ---------------------------------------------------------------------
 
-    /** Open groups the user can add to, newest first, from the phone's copy when possible. */
-    suspend fun quickAddGroups(userId: String): List<Household> {
+    /**
+     * Open groups the user can add to, newest first, from the phone's copy when
+     * possible. [fresh]: straight from the server instead (the phone's copy can be
+     * days old). Null when it couldn't be loaded.
+     */
+    suspend fun quickAddGroups(userId: String, fresh: Boolean = false): List<Household>? {
         val query = households.whereArrayContains("memberIds", userId)
-        val snapshot = cacheFirst { source -> query.get(source).await() } ?: return emptyList()
+        val snapshot = load(fresh) { source -> query.get(source).await() } ?: return null
         return snapshot.toObjects(Household::class.java)
             .filter { !it.isReadOnly }
             .sortedByDescending { it.createdAt }
     }
 
-    /** Categories, participants and currency for adding to [group] from the widget. */
-    suspend fun quickAddDetails(group: Household): QuickAddDetails {
+    /**
+     * Categories, participants and currency for adding to [group] from the widget.
+     * [fresh]: from the server, and null if that fails, so a failed check never
+     * replaces what's shown with nothing.
+     */
+    suspend fun quickAddDetails(group: Household, fresh: Boolean = false): QuickAddDetails? {
         val hh = household(group.id)
-        val categories = cacheFirst { hh.collection("categories").orderBy("name").get(it).await() }
-            ?.toObjects(HouseholdCategory::class.java).orEmpty()
+        val categoryDocs = load(fresh) { hh.collection("categories").orderBy("name").get(it).await() }
         // Members and guests, in the order they joined (the widget lists them by name)
-        val members = cacheFirst { hh.collection("members").get(it).await() }
-            ?.toObjects(Member::class.java).orEmpty()
+        val memberDocs = load(fresh) { hh.collection("members").get(it).await() }
+        if (fresh && (categoryDocs == null || memberDocs == null)) return null
+        val categories = categoryDocs?.toObjects(HouseholdCategory::class.java).orEmpty()
+        val members = memberDocs?.toObjects(Member::class.java).orEmpty()
             .sortedBy { it.joinedAt }
         val currency = if (group.isTrip) group.currencySymbol else {
             val cal = Calendar.getInstance()
             val budgetDoc = budgetDocId(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1)
-            cacheFirst { hh.collection("budgets").document(budgetDoc).get(it).await().takeIf { d -> d.exists() } }
+            load(fresh) { hh.collection("budgets").document(budgetDoc).get(it).await().takeIf { d -> d.exists() } }
                 ?.getString("currencySymbol") ?: group.currencySymbol
         }
         return QuickAddDetails(categories, members, currency)
@@ -470,6 +503,11 @@ class HouseholdRepository(
      * server when the cache has nothing. Null when neither works (offline and
      * never loaded).
      */
+    private suspend fun <T> load(fresh: Boolean, read: suspend (Source) -> T?): T? =
+        if (fresh) {
+            try { read(Source.SERVER) } catch (_: Exception) { null }
+        } else cacheFirst(read)
+
     private suspend fun <T> cacheFirst(read: suspend (Source) -> T?): T? {
         val cached = try { read(Source.CACHE) } catch (_: Exception) { null }
         val usable = when (cached) {
@@ -519,12 +557,22 @@ class HouseholdRepository(
     }
 
     suspend fun deleteAllExpenses(householdId: String) {
-        val snapshot = household(householdId).collection("expenses").get().await()
-        snapshot.documents.chunked(400).forEach { chunk ->
+        // From the server: offline, the cache holds only recently viewed months,
+        // so a "delete everything" would quietly leave the rest behind
+        val snapshot = serverGet(household(householdId).collection("expenses"))
+        snapshot.documents.chunked(BATCH_LIMIT).forEach { chunk ->
             val batch = db.batch()
             chunk.forEach { batch.delete(it.reference) }
             batch.commit().await()
         }
+    }
+
+    /** A full, current result from the server, or [NeedsConnectionException] when offline. */
+    private suspend fun serverGet(query: Query): QuerySnapshot = try {
+        query.get(Source.SERVER).await()
+    } catch (e: FirebaseFirestoreException) {
+        if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) throw NeedsConnectionException()
+        throw e
     }
 
     // ---------------------------------------------------------------------
@@ -537,23 +585,40 @@ class HouseholdRepository(
             .await()
     }
 
-    /** Mirrors Room's ON DELETE CASCADE: removes the category plus its expenses and recurring payments. */
+    /**
+     * Mirrors Room's ON DELETE CASCADE: removes the category plus its expenses and
+     * recurring payments.
+     *
+     * Needs a connection: offline, the cache holds only some of the category's
+     * expenses, and the rest would be left pointing at a category that's gone.
+     * Deletes in chunks (Firestore allows 500 writes per batch), with the category
+     * itself in the last one, so if a chunk fails the category is still there and
+     * deleting it again finishes the job.
+     */
     suspend fun deleteCategory(householdId: String, categoryId: String) {
         val hh = household(householdId)
-        val expenses = hh.collection("expenses").whereEqualTo("categoryId", categoryId).get().await()
-        val recurring = hh.collection("recurring").whereEqualTo("categoryId", categoryId).get().await()
+        val expenses = serverGet(hh.collection("expenses").whereEqualTo("categoryId", categoryId))
+        val recurring = serverGet(hh.collection("recurring").whereEqualTo("categoryId", categoryId))
 
-        val batch = db.batch()
-        expenses.documents.forEach { batch.delete(it.reference) }
-        recurring.documents.forEach { batch.delete(it.reference) }
-        batch.delete(hh.collection("categories").document(categoryId))
-        batch.commit().await()
+        val refs = expenses.documents.map { it.reference } + recurring.documents.map { it.reference } +
+            hh.collection("categories").document(categoryId)
+        refs.chunked(BATCH_LIMIT).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { batch.delete(it) }
+            batch.commit().await()
+        }
     }
 
     suspend fun updateCategoryBudget(householdId: String, categoryId: String, budget: Double?) {
-        household(householdId).collection("categories").document(categoryId)
-            .update("monthlyBudget", budget)
-            .await()
+        // update(), not a merge: a category another member just deleted must not come
+        // back as a stub. If it's gone, there's nothing to set a budget on.
+        try {
+            household(householdId).collection("categories").document(categoryId)
+                .update("monthlyBudget", budget)
+                .await()
+        } catch (e: FirebaseFirestoreException) {
+            if (e.code != FirebaseFirestoreException.Code.NOT_FOUND) throw e
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -651,6 +716,30 @@ class HouseholdRepository(
                 // Not due yet this month — stop here, we'll pick it up later
                 if (isCurrentMonth && nowDay < dueDay) break
 
+                // Who is in the group now (read once per run, only when something is due).
+                // A list without this user means the read came from an empty or stale
+                // cache: stop rather than act on it.
+                val people = try {
+                    participants ?: hh.collection("members").get().await().documents.map { it.id }
+                        .also { participants = it }
+                } catch (_: Exception) {
+                    complete = false
+                    break
+                }
+                if (uid == null || uid !in people) {
+                    complete = false
+                    break
+                }
+
+                // The payer left the group or deleted their account: paused. Generating it
+                // would make everyone else owe a person who will never be paid back. The
+                // month is still marked done, so it doesn't pile up if they rejoin.
+                if (rec.effectivePaidBy !in people) {
+                    newLastGenerated = generatedMonthKey(year, month)
+                    cursor.add(Calendar.MONTH, 1)
+                    continue
+                }
+
                 val docId = "${rec.id}_${budgetDocId(year, month)}"
                 val docRef = hh.collection("expenses").document(docId)
 
@@ -670,10 +759,7 @@ class HouseholdRepository(
                     }.timeInMillis
 
                     // Split between whoever is in the group when the payment is due
-                    // (read once per run, only when something is actually due)
-                    val splitWith = participants
-                        ?: hh.collection("members").get().await().documents.map { it.id }
-                            .also { participants = it }
+                    val splitWith = people
 
                     docRef.set(
                         HouseholdExpense(
@@ -694,9 +780,15 @@ class HouseholdRepository(
             }
 
             if (newLastGenerated != rec.lastGenerated) {
-                hh.collection("recurring").document(rec.id)
-                    .update("lastGenerated", newLastGenerated)
-                    .await()
+                // update(), not a merge: a payment another member just deleted must stay
+                // deleted, not come back as a stub. Its NOT_FOUND is fine; the rest go on.
+                try {
+                    hh.collection("recurring").document(rec.id)
+                        .update("lastGenerated", newLastGenerated)
+                        .await()
+                } catch (e: FirebaseFirestoreException) {
+                    if (e.code != FirebaseFirestoreException.Code.NOT_FOUND) throw e
+                }
             }
         }
         return complete
@@ -756,14 +848,17 @@ class HouseholdRepository(
             return false
         }
 
-        targetRef.set(
-            HouseholdBudget(
-                month = month,
-                year = year,
-                monthlyLimit = previous?.monthlyLimit ?: 0.0,
-                currencySymbol = previous?.currencySymbol ?: fallbackCurrency
-            )
-        ).await()
+        // In a transaction: if another member's phone created this month a moment ago
+        // and already changed its limit, a plain set() would put last month's back
+        val newBudget = HouseholdBudget(
+            month = month,
+            year = year,
+            monthlyLimit = previous?.monthlyLimit ?: 0.0,
+            currencySymbol = previous?.currencySymbol ?: fallbackCurrency
+        )
+        db.runTransaction { tx ->
+            if (!tx.get(targetRef).exists()) tx.set(targetRef, newBudget)
+        }.await()
         return true
     }
 
@@ -795,3 +890,6 @@ data class QuickAddDetails(
     val members: List<Member>,
     val currencySymbol: String
 )
+
+/** A change that needs the full, current data from the server, attempted offline. */
+class NeedsConnectionException : Exception("Needs a connection")

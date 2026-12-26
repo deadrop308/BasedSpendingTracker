@@ -25,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CloudOff
+import com.vlad.basedspendingtracker.ui.components.EmptyState
 import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
@@ -168,6 +170,19 @@ fun HouseholdEntryScreen(
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
                 HouseholdUiState.SignedOut -> SignInContent(viewModel = viewModel, isBusy = isBusy)
+                HouseholdUiState.Unavailable -> Column(
+                    modifier = Modifier.align(Alignment.Center),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    EmptyState(
+                        icon = Icons.Default.CloudOff,
+                        title = stringResource(R.string.groups_unavailable_title),
+                        hint = stringResource(R.string.groups_unavailable_hint)
+                    )
+                    OutlinedButton(onClick = viewModel::retryGroupList) {
+                        Text(stringResource(R.string.try_again_button))
+                    }
+                }
                 is HouseholdUiState.Ready -> GroupListContent(
                     viewModel = viewModel,
                     groups = uiState.groups,
@@ -561,7 +576,8 @@ private fun CreateGroupDialog(onDismiss: () -> Unit, onCreate: (name: String, ty
                 OutlinedTextField(
                     value = groupName,
                     onValueChange = {
-                        groupName = it
+                        // The server refuses longer names, so they can't be typed at all
+                        groupName = it.take(MAX_GROUP_NAME_LENGTH)
                         nameError = false
                     },
                     label = { Text(stringResource(R.string.group_name_label)) },
@@ -569,7 +585,7 @@ private fun CreateGroupDialog(onDismiss: () -> Unit, onCreate: (name: String, ty
                     isError = nameError,
                     supportingText = if (nameError) {
                         { Text(stringResource(R.string.error_group_name)) }
-                    } else null,
+                    } else groupNameCounter(groupName),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -598,8 +614,9 @@ private fun JoinGroupDialog(initialCode: String = "", onDismiss: () -> Unit, onJ
             OutlinedTextField(
                 value = inviteCode,
                 onValueChange = { input ->
-                    // Letters and digits only, uppercase, max 6: matches server-side validation
-                    inviteCode = input.filter { it.isLetterOrDigit() }.uppercase().take(6)
+                    // Letters and digits only, uppercase, 6 (older groups) or 8 characters:
+                    // matches server-side validation
+                    inviteCode = input.filter { it.isLetterOrDigit() }.uppercase().take(8)
                     codeError = false
                 },
                 label = { Text(stringResource(R.string.invite_code_label)) },
@@ -618,7 +635,7 @@ private fun JoinGroupDialog(initialCode: String = "", onDismiss: () -> Unit, onJ
         },
         confirmButton = {
             TextButton(onClick = {
-                if (inviteCode.length != 6) codeError = true else onJoin(inviteCode)
+                if (inviteCode.length != 6 && inviteCode.length != 8) codeError = true else onJoin(inviteCode)
             }) { Text(stringResource(R.string.join_group_button)) }
         },
         dismissButton = {

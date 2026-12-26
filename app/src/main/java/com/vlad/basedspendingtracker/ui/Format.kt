@@ -1,8 +1,12 @@
 package com.vlad.basedspendingtracker.ui
 
+import com.vlad.basedspendingtracker.data.rates.CurrencyCodes
 import java.math.BigDecimal
+import java.util.Currency
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
+import kotlin.math.pow
 
 /**
  * Money for display, the way the app language writes it:
@@ -11,16 +15,30 @@ import kotlin.math.abs
  * Negative amounts read "-$10.00" rather than "$-10.00".
  */
 fun formatMoney(currency: String, amount: Double): String {
-    // Treat anything that rounds to 0.00 as zero, so we never show "-$0.00"
-    val negative = amount < 0 && abs(amount) >= 0.005
+    // Yen, won and the like have no cents: "¥1,000", not "¥1,000.00"
+    val digits = fractionDigits(currency)
+    // Treat anything that rounds to zero as zero, so we never show "-$0.00"
+    val negative = amount < 0 && abs(amount) >= 0.5 / 10.0.pow(digits)
     val locale = Locale.getDefault()
-    val number = String.format(locale, "%,.2f", abs(amount))
+    val number = String.format(locale, "%,.${digits}f", abs(amount))
     val sign = if (negative) "-" else ""
     return when {
         currency.isEmpty() -> "$sign$number"
         locale.language == "ru" -> "$sign$number\u00A0$currency"
         else -> "$sign$currency$number"
     }
+}
+
+// Symbol -> decimals, worked out once per symbol: formatMoney runs for every row
+// of every list, and finding a symbol's currency can mean scanning them all
+private val fractionDigitsCache = ConcurrentHashMap<String, Int>()
+
+/** How many decimals [symbol]'s currency uses (0 for yen, 2 for most). 2 when unknown. */
+private fun fractionDigits(symbol: String): Int = fractionDigitsCache.getOrPut(symbol) {
+    CurrencyCodes.codeFor(symbol)
+        ?.let { runCatching { Currency.getInstance(it).defaultFractionDigits }.getOrNull() }
+        ?.takeIf { it in 0..3 }
+        ?: 2
 }
 
 /**

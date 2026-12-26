@@ -52,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +79,7 @@ fun HouseholdRecurringScreen(
 ) {
     val recurring by viewModel.recurring.collectAsState()
     val categories by viewModel.categories.collectAsState()
+    val members by viewModel.members.collectAsState()
     val budget by viewModel.currentMonthBudget.collectAsState()
     val currency = budget?.currencySymbol ?: "$"
     val currentUserId = viewModel.currentUserId
@@ -132,13 +134,16 @@ fun HouseholdRecurringScreen(
                             val payer = if (item.effectivePaidBy == currentUserId) {
                                 stringResource(R.string.member_you, item.effectivePaidByName)
                             } else storedName(item.effectivePaidByName)
+                            // Not generated any more (see generateDueRecurringExpenses)
+                            val payerLeft = members.isNotEmpty() && members.none { it.id == item.effectivePaidBy }
                             val delete: () -> Unit = { toDelete = item }
                             RecurringRow(
                                 icon = IconHelper.getIconByName(category?.iconName ?: "category"),
                                 name = item.name,
                                 caption = listOfNotNull(
                                     categoryName,
-                                    stringResource(R.string.paid_by_name, payer),
+                                    if (payerLeft) stringResource(R.string.recurring_payer_left, payer)
+                                    else stringResource(R.string.paid_by_name, payer),
                                     item.notes.takeIf { it.isNotBlank() }
                                 ).joinToString(" · "),
                                 dayText = stringResource(R.string.recurring_recurs_on_day, item.dayOfMonth),
@@ -186,19 +191,23 @@ fun HouseholdAddRecurringScreen(
     val currency = budget?.currencySymbol ?: "$"
     val currentUserId = viewModel.currentUserId
 
-    var name by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf<HouseholdCategory?>(null) }
-    var selectedPayer by remember { mutableStateOf<Member?>(null) }
-    var notes by remember { mutableStateOf("") }
-    var dayOfMonth by remember { mutableIntStateOf(1) }
-    var dayOfMonthText by remember { mutableStateOf("1") }
+    // Saveable: what was typed survives rotation and dark mode switching. IDs are
+    // saved (the objects can't be); the objects come from the live lists.
+    var name by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var selectedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedCategory = categories.find { it.id == selectedCategoryId }
+    var selectedPayerId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedPayer = members.find { it.id == selectedPayerId }
+    var notes by rememberSaveable { mutableStateOf("") }
+    var dayOfMonth by rememberSaveable { mutableIntStateOf(1) }
+    var dayOfMonthText by rememberSaveable { mutableStateOf("1") }
     var isDayFieldFocused by remember { mutableStateOf(false) }
     var showError by remember { mutableStateOf(false) }
 
     LaunchedEffect(members) {
         if (selectedPayer == null && members.isNotEmpty()) {
-            selectedPayer = members.find { it.id == currentUserId } ?: members.first()
+            selectedPayerId = (members.find { it.id == currentUserId } ?: members.first()).id
         }
     }
 
@@ -250,7 +259,7 @@ fun HouseholdAddRecurringScreen(
                 selected = selectedCategory,
                 isError = showError && selectedCategory == null,
                 onSelected = {
-                    selectedCategory = it
+                    selectedCategoryId = it.id
                     showError = false
                 }
             )
@@ -261,7 +270,7 @@ fun HouseholdAddRecurringScreen(
                 members = members,
                 selected = selectedPayer,
                 currentUserId = currentUserId,
-                onSelected = { selectedPayer = it }
+                onSelected = { selectedPayerId = it.id }
             )
 
             Spacer(modifier = Modifier.height(Dimens.HeaderSpacing))

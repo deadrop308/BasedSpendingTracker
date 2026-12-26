@@ -18,7 +18,8 @@ object InviteLinks {
     const val HOST = "basedspendingtracker.web.app"
     private const val SCHEME = "cspend"
 
-    private val CODE = Regex("^[A-Za-z0-9]{6}$")
+    // 8 characters for groups created from 2026-12-26 on, 6 for older ones
+    private val CODE = Regex("^([A-Za-z0-9]{6}|[A-Za-z0-9]{8})$")
 
     fun linkFor(inviteCode: String): String = "https://$HOST/join/$inviteCode"
 

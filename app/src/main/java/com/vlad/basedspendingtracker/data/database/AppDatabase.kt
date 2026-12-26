@@ -59,7 +59,9 @@ abstract class AppDatabase : RoomDatabase() {
                     // upgrade instead of silently deleting the user's data.
                     .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4, 5, 6, 7, 8)
                     .addMigrations(MIGRATION_9_10)
-                    .fallbackToDestructiveMigrationOnDowngrade(true)
+                    // No destructive fallback on downgrade: installing an older build
+                    // over a newer one would silently delete every personal expense.
+                    // A crash is safer; installing the newer build again fixes it.
                     .build()
                 INSTANCE = instance
                 instance

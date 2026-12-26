@@ -124,15 +124,27 @@ class CsvExporter(private val context: Context) {
     /** One CSV row, with standard quoting (RFC 4180). */
     private fun row(vararg fields: String): String = fields.joinToString(",") { escape(it) }
 
-    private fun escape(field: String): String {
+    private fun escape(raw: String): String {
+        val field = neutralizeFormula(raw)
         val needsQuotes = field.any { it == ',' || it == '"' || it == '\n' || it == '\r' }
         return if (needsQuotes) "\"" + field.replace("\"", "\"\"") + "\"" else field
+    }
+
+    /**
+     * A note like "=HYPERLINK(...)" would run as a formula when the file is opened
+     * in Excel or Sheets. A leading apostrophe makes it plain text. Negative
+     * numbers ("-25.00") are left alone so they stay numbers.
+     */
+    private fun neutralizeFormula(field: String): String {
+        val first = field.firstOrNull() ?: return field
+        val risky = first in "=+@\t\r" || (first == '-' && field.toDoubleOrNull() == null)
+        return if (risky) "'$field" else field
     }
 
     private fun saveFile(fileName: String, content: String): Uri? {
         // The UTF-8 byte order mark tells Excel the file is UTF-8, so Hebrew and
         // Russian text and currency symbols aren't garbled.
-        val withBom = "﻿" + content
+        val withBom = "\uFEFF" + content
 
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // Android 10+: the public Downloads folder, no permission needed

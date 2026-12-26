@@ -5,6 +5,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /*
  * Month arithmetic helpers.
@@ -93,4 +96,22 @@ fun formatDateTime(millis: Long): String =
 fun isInMonth(millis: Long, month: Int, year: Int): Boolean {
     val cal = Calendar.getInstance().apply { timeInMillis = millis }
     return cal.get(Calendar.MONTH) + 1 == month && cal.get(Calendar.YEAR) == year
+}
+
+/**
+ * (year, month 1-12) of today, for screens that follow "this month". Android can
+ * keep the app alive in the background for days, so this is refreshed each time
+ * the app comes back to the front ([refresh], from MainActivity) instead of
+ * being read once at startup.
+ */
+object CurrentMonth {
+    private val _value = MutableStateFlow(now())
+    val value: StateFlow<Pair<Int, Int>> = _value.asStateFlow()
+
+    fun refresh() {
+        _value.value = now()
+    }
+
+    private fun now(): Pair<Int, Int> =
+        Calendar.getInstance().let { it.get(Calendar.YEAR) to it.get(Calendar.MONTH) + 1 }
 }

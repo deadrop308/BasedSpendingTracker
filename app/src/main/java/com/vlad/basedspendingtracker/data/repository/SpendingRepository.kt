@@ -53,13 +53,6 @@ class SpendingRepository(
     // Budget operations
     fun getBudget(month: Int, year: Int): Flow<Budget?> = budgetDao.getBudget(month, year)
 
-    fun getCurrentMonthBudget(): Flow<Budget?> {
-        val calendar = java.util.Calendar.getInstance()
-        val currentMonth = calendar.get(java.util.Calendar.MONTH) + 1
-        val currentYear = calendar.get(java.util.Calendar.YEAR)
-        return budgetDao.getBudget(currentMonth, currentYear)
-    }
-
     val budgetCount: Flow<Int> = budgetDao.countBudgets()
 
     suspend fun insertBudget(budget: Budget) {

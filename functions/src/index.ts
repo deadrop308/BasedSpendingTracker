@@ -6,6 +6,8 @@
  * entitlement.ts  who has Plus, and locking groups over the free limit
  * account.ts      deleting an account (required by Google Play)
  */
-export { createHousehold, setHouseholdClosed, joinHousehold, leaveHousehold, claimGuest } from "./groups";
+export {
+  createHousehold, setHouseholdClosed, joinHousehold, newInviteCode, leaveHousehold, claimGuest,
+} from "./groups";
 export { verifyPurchase, onPlayNotification, sweepExpiredSubscriptions } from "./billing";
 export { deleteAccount } from "./account";

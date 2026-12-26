@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,8 +27,8 @@ fun AddCategoryScreen(
     viewModel: MainViewModel,
     onNavigateBack: () -> Unit
 ) {
-    var categoryName by remember { mutableStateOf("") }
-    var selectedIcon by remember { mutableStateOf("category") }
+    var categoryName by rememberSaveable { mutableStateOf("") }
+    var selectedIcon by rememberSaveable { mutableStateOf("category") }
     var showError by remember { mutableStateOf(false) }
 
     // Includes the keyboard, so the Add button stays visible while typing the name

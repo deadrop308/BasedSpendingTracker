@@ -33,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,14 +86,19 @@ fun HouseholdExpenseFormScreen(
     val isEdit = expenseId != null
     val existing = lookup?.expense
 
-    var amount by remember { mutableStateOf("") }
-    var isRefund by remember { mutableStateOf(false) }
-    var selectedCategory by remember { mutableStateOf<HouseholdCategory?>(null) }
-    var selectedPayer by remember { mutableStateOf<Member?>(null) }
-    var splitIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var notes by remember { mutableStateOf("") }
+    // Saveable: what was typed survives rotation, dark mode switching and language changes
+    var amount by rememberSaveable { mutableStateOf("") }
+    var isRefund by rememberSaveable { mutableStateOf(false) }
+    // IDs are saved (the objects can't be); the objects come from the live lists
+    var selectedCategoryId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedCategory = categories.find { it.id == selectedCategoryId }
+    var selectedPayerId by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedPayer = members.find { it.id == selectedPayerId }
+    var splitIds by rememberSaveable(stateSaver = StringSetSaver) { mutableStateOf<Set<String>>(emptySet()) }
+    var notes by rememberSaveable { mutableStateOf("") }
     var showError by remember { mutableStateOf(false) }
-    var initialized by remember { mutableStateOf(false) }
+    // Saved too, so a rotation doesn't refill the form over the user's changes
+    var initialized by rememberSaveable { mutableStateOf(false) }
 
     // Paid in another currency? (the picker next to the amount)
     val foreignCurrency = rememberForeignCurrencyState()
@@ -106,8 +112,8 @@ fun HouseholdExpenseFormScreen(
                 amount = formatAmountForInput(abs(shownAmount))
                 isRefund = shownAmount < 0
                 notes = existing.notes
-                selectedCategory = categories.find { it.id == existing.categoryId }
-                selectedPayer = members.find { it.id == existing.paidBy }
+                selectedCategoryId = categories.find { it.id == existing.categoryId }?.id
+                selectedPayerId = members.find { it.id == existing.paidBy }?.id
                 // Older expenses have no list: they were split between the app members
                 splitIds = existing.splitWith?.toSet()
                     ?: members.filter { !it.guest }.map { it.id }.toSet()
@@ -115,7 +121,7 @@ fun HouseholdExpenseFormScreen(
                 initialized = true
             }
         } else if (members.isNotEmpty()) {
-            selectedPayer = members.find { it.id == currentUserId } ?: members.first()
+            selectedPayerId = (members.find { it.id == currentUserId } ?: members.first()).id
             splitIds = members.map { it.id }.toSet()
             initialized = true
         }
@@ -125,6 +131,13 @@ fun HouseholdExpenseFormScreen(
     // What the expense is worth in the group's currency
     val converted: Double? = enteredValue?.let { foreignCurrency.toHome(it) }
     val sharers = members.filter { it.id in splitIds }
+    // People in the original split who have left the group since. They can't be
+    // ticked or unticked any more, but dropping them would quietly move their
+    // share onto everyone else, so they stay in the split.
+    val formerSplitIds = remember(existing, members) {
+        existing?.splitWith.orEmpty().filter { id -> members.none { it.id == id } }
+    }
+    val shareCount = sharers.size + formerSplitIds.size
 
     Scaffold(
         contentWindowInsets = formWindowInsets(),
@@ -197,7 +210,7 @@ fun HouseholdExpenseFormScreen(
                 selected = selectedCategory,
                 isError = showError && selectedCategory == null,
                 onSelected = {
-                    selectedCategory = it
+                    selectedCategoryId = it.id
                     showError = false
                 }
             )
@@ -208,7 +221,7 @@ fun HouseholdExpenseFormScreen(
                 members = members,
                 selected = selectedPayer,
                 currentUserId = currentUserId,
-                onSelected = { selectedPayer = it }
+                onSelected = { selectedPayerId = it.id }
             )
 
             // Only worth showing when there's someone to leave out
@@ -218,14 +231,22 @@ fun HouseholdExpenseFormScreen(
                     people = members,
                     selectedIds = splitIds,
                     currentUserId = currentUserId,
-                    shareText = if (converted != null && sharers.isNotEmpty()) {
-                        stringResource(R.string.split_each, formatMoney(currency, abs(converted) / sharers.size))
+                    shareText = if (converted != null && shareCount > 0) {
+                        stringResource(R.string.split_each, formatMoney(currency, abs(converted) / shareCount))
                     } else null,
-                    isError = showError && sharers.isEmpty(),
+                    isError = showError && shareCount == 0,
                     onChange = {
                         splitIds = it
                         showError = false
                     }
+                )
+            }
+            if (formerSplitIds.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(Dimens.ItemSpacing))
+                Text(
+                    text = stringResource(R.string.split_keeps_former_members),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
             }
 
@@ -258,7 +279,7 @@ fun HouseholdExpenseFormScreen(
                     val category = selectedCategory
                     val inGroupCurrency = converted
                     if (value == null || value <= 0 || category == null || inGroupCurrency == null ||
-                        sharers.isEmpty()
+                        shareCount == 0
                     ) {
                         showError = true
                         return@Button
@@ -267,7 +288,8 @@ fun HouseholdExpenseFormScreen(
                     val signedAmount = sign * inGroupCurrency
                     val payer = selectedPayer
                     // Keep the members' order so the list reads naturally everywhere
-                    val splitWith = sharers.map { it.id }
+                    // (people who left stay at the end)
+                    val splitWith = sharers.map { it.id } + formerSplitIds
                     val foreign = foreignCurrency.foreignAmount(sign * value)
 
                     if (isEdit && existing != null) {

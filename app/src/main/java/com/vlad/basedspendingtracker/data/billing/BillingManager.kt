@@ -78,6 +78,8 @@ class BillingManager(context: Context) : PurchasesUpdatedListener {
         /** Paying by a slow method (cash at a store, etc.): access starts once it clears */
         data object Pending : PurchaseEvent
         data object Cancelled : PurchaseEvent
+        /** This Google account already has Plus (bought before a reinstall, or on another phone) */
+        data object AlreadyOwned : PurchaseEvent
         data class Failed(val responseCode: Int) : PurchaseEvent
     }
 
@@ -226,7 +228,7 @@ class BillingManager(context: Context) : PurchasesUpdatedListener {
             }
             BillingResponseCode.USER_CANCELED -> _events.tryEmit(PurchaseEvent.Cancelled)
             // Already subscribed (maybe on another phone): treat like a restore
-            BillingResponseCode.ITEM_ALREADY_OWNED -> _events.tryEmit(PurchaseEvent.Cancelled)
+            BillingResponseCode.ITEM_ALREADY_OWNED -> _events.tryEmit(PurchaseEvent.AlreadyOwned)
             else -> _events.tryEmit(PurchaseEvent.Failed(result.responseCode))
         }
     }

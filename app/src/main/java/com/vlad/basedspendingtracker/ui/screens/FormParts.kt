@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -159,13 +160,24 @@ fun ExpenseForm(
     initialCurrency: String? = null,
     initialRate: Double? = null
 ) {
-    var amount by remember { mutableStateOf(initialAmount) }
+    // Saveable: what was typed survives rotation, dark mode switching and language changes
+    var amount by rememberSaveable { mutableStateOf(initialAmount) }
     // Paid in another currency? Restored once from an existing expense
     val foreignCurrency = rememberForeignCurrencyState()
-    LaunchedEffect(Unit) { foreignCurrency.restore(initialCurrency, initialRate) }
-    var isRefund by remember { mutableStateOf(initialIsRefund) }
-    var selectedCategory by remember { mutableStateOf(initialCategory) }
-    var notes by remember { mutableStateOf(initialNotes) }
+    // Only the first time: after a rotation the state comes back by itself, maybe changed
+    var currencyRestored by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!currencyRestored) {
+            foreignCurrency.restore(initialCurrency, initialRate)
+            currencyRestored = true
+        }
+    }
+    var isRefund by rememberSaveable { mutableStateOf(initialIsRefund) }
+    // The ID is saved (a Category can't be); the category itself comes from the list
+    var selectedCategoryId by rememberSaveable { mutableStateOf(initialCategory?.id) }
+    val selectedCategory = categories.find { it.id == selectedCategoryId }
+        ?: initialCategory?.takeIf { it.id == selectedCategoryId }
+    var notes by rememberSaveable { mutableStateOf(initialNotes) }
     var showError by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -204,7 +216,7 @@ fun ExpenseForm(
                 selected = selectedCategory,
                 isError = showError && selectedCategory == null,
                 onSelected = {
-                    selectedCategory = it
+                    selectedCategoryId = it.id
                     showError = false
                 }
             )

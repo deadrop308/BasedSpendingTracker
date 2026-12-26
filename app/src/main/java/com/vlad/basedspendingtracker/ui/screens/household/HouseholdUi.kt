@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +69,21 @@ fun Context.findActivity(): Activity? {
  */
 @Composable
 fun storedName(name: String): String = name.ifBlank { stringResource(R.string.former_member) }
+
+/** Saves a set of IDs (who shares an expense) across rotation and process death. */
+val StringSetSaver: Saver<Set<String>, Any> = Saver(
+    save = { ArrayList(it) },
+    restore = { saved -> (saved as List<*>).filterIsInstance<String>().toSet() }
+)
+
+/** Longest group name: must match firestore.rules and createHousehold. */
+const val MAX_GROUP_NAME_LENGTH = 60
+
+/** "52/60" under a group name field once it gets close to the limit, otherwise nothing. */
+fun groupNameCounter(name: String): (@Composable () -> Unit)? =
+    if (name.length >= MAX_GROUP_NAME_LENGTH - 10) {
+        { Text("${name.length}/$MAX_GROUP_NAME_LENGTH") }
+    } else null
 
 /** Name with "(you)" appended when it's the signed-in user. */
 @Composable

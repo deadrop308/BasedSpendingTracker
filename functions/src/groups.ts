@@ -1,6 +1,7 @@
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
+import { randomInt } from "node:crypto";
 import {
   db, callableOptions, MAX_GROUPS_PER_USER, MAX_MEMBERS_PER_GROUP, FREE_OPEN_GROUPS,
   requireUid, freeLimitError, planConfig,
@@ -11,6 +12,14 @@ const TYPES = ["household", "trip"];
 
 // No 0/O/1/I so codes are easy to read aloud. Must match the app's validation.
 const INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// New codes have 8 characters (32^8, about a trillion). Groups created before
+// still have 6, and those keep working.
+const INVITE_LENGTH = 8;
+const INVITE_CODE_FORMAT = /^([A-Z0-9]{6}|[A-Z0-9]{8})$/;
+
+// Guessing guard: an account can try this many wrong codes per hour
+const MAX_FAILED_JOINS = 10;
+const FAILED_JOIN_WINDOW_MS = 60 * 60 * 1000;
 
 // Stored in English and translated on display by the app (ui/CategoryNames.kt)
 const HOUSEHOLD_CATEGORIES: [string, string][] = [
@@ -30,21 +39,62 @@ const TRIP_CATEGORIES: [string, string][] = [
   ["Other", "category"],
 ];
 
+/**
+ * The name other members see. A Google account without a name falls back to
+ * the part of the email before "@": never the whole address, and never a fixed
+ * English word. Must match HouseholdRepository.displayName in the app.
+ */
 async function displayNameOf(uid: string): Promise<string> {
   const user = await getAuth().getUser(uid);
-  return user.displayName || user.email || "Member";
+  return user.displayName || (user.email ?? "").split("@")[0] || "";
 }
 
 async function uniqueInviteCode(): Promise<string> {
   for (let attempt = 0; attempt < 5; attempt++) {
     let code = "";
-    for (let i = 0; i < 6; i++) {
-      code += INVITE_ALPHABET[Math.floor(Math.random() * INVITE_ALPHABET.length)];
+    for (let i = 0; i < INVITE_LENGTH; i++) {
+      // Cryptographically random: Math.random() can be predicted
+      code += INVITE_ALPHABET[randomInt(INVITE_ALPHABET.length)];
     }
     const clash = await db.collection("households").where("inviteCode", "==", code).limit(1).get();
     if (clash.empty) return code;
   }
   throw new HttpsError("internal", "Couldn't create an invite code. Please try again.");
+}
+
+/**
+ * joinAttempts/{uid}: { windowStart, failures }. Server only (no rule allows
+ * the app to read or write it). Wrong codes are counted per account, so a
+ * script can't try codes until one hits.
+ */
+function joinAttemptsRef(uid: string) {
+  return db.collection("joinAttempts").doc(uid);
+}
+
+async function refuseIfTooManyFailedJoins(uid: string): Promise<void> {
+  const data = (await joinAttemptsRef(uid).get()).data();
+  if (!data) return;
+  const inWindow = Date.now() - Number(data.windowStart ?? 0) < FAILED_JOIN_WINDOW_MS;
+  if (inWindow && Number(data.failures ?? 0) >= MAX_FAILED_JOINS) {
+    throw new HttpsError(
+      "resource-exhausted",
+      "Too many wrong invite codes. Please try again in an hour.",
+      { reason: "too_many_attempts" }
+    );
+  }
+}
+
+async function recordFailedJoin(uid: string): Promise<void> {
+  const ref = joinAttemptsRef(uid);
+  await db.runTransaction(async (tx) => {
+    const data = (await tx.get(ref)).data();
+    const now = Date.now();
+    if (!data || now - Number(data.windowStart ?? 0) >= FAILED_JOIN_WINDOW_MS) {
+      tx.set(ref, { windowStart: now, failures: 1 });
+    } else {
+      tx.update(ref, { failures: FieldValue.increment(1) });
+    }
+  });
 }
 
 /**
@@ -89,7 +139,8 @@ export const createHousehold = onCall(callableOptions, async (request) => {
   if (memberships.data().count >= MAX_GROUPS_PER_USER) {
     throw new HttpsError(
       "resource-exhausted",
-      `You can be in up to ${MAX_GROUPS_PER_USER} groups. Leave one to create another.`
+      `You can be in up to ${MAX_GROUPS_PER_USER} groups. Leave one to create another.`,
+      { reason: "too_many_groups", limit: MAX_GROUPS_PER_USER }
     );
   }
 
@@ -156,7 +207,7 @@ export const setHouseholdClosed = onCall(callableOptions, async (request) => {
 
   const ref = db.collection("households").doc(householdId);
   const snap = await ref.get();
-  if (!snap.exists) throw new HttpsError("not-found", "That group no longer exists.");
+  if (!snap.exists) throw new HttpsError("not-found", "That group no longer exists.", { reason: "group_gone" });
   if (snap.data()?.createdBy !== uid) {
     throw new HttpsError("permission-denied", "Only the group's creator can close or reopen it.");
   }
@@ -184,13 +235,16 @@ export const joinHousehold = onCall(callableOptions, async (request) => {
   const uid = requireUid(request);
 
   const code = String(request.data?.inviteCode ?? "").trim().toUpperCase();
-  if (!/^[A-Z0-9]{6}$/.test(code)) {
-    throw new HttpsError("invalid-argument", "Invite code must be 6 characters.");
+  if (!INVITE_CODE_FORMAT.test(code)) {
+    throw new HttpsError("invalid-argument", "Invite code must be 6 or 8 characters.");
   }
+
+  await refuseIfTooManyFailedJoins(uid);
 
   const target = await db.collection("households").where("inviteCode", "==", code).limit(1).get();
   if (target.empty) {
-    throw new HttpsError("not-found", "No group found with that invite code.");
+    await recordFailedJoin(uid);
+    throw new HttpsError("not-found", "No group found with that invite code.", { reason: "invite_not_found" });
   }
   const householdRef = target.docs[0].ref;
 
@@ -204,7 +258,8 @@ export const joinHousehold = onCall(callableOptions, async (request) => {
   if (myGroups.data().count >= MAX_GROUPS_PER_USER) {
     throw new HttpsError(
       "resource-exhausted",
-      `You can be in up to ${MAX_GROUPS_PER_USER} groups. Leave one to join another.`
+      `You can be in up to ${MAX_GROUPS_PER_USER} groups. Leave one to join another.`,
+      { reason: "too_many_groups", limit: MAX_GROUPS_PER_USER }
     );
   }
 
@@ -215,21 +270,49 @@ export const joinHousehold = onCall(callableOptions, async (request) => {
     // push the group past the member limit
     const fresh = await tx.get(householdRef);
     if (!fresh.exists) {
-      throw new HttpsError("not-found", "That group no longer exists.");
+      throw new HttpsError("not-found", "That group no longer exists.", { reason: "group_gone" });
     }
     const memberIds: string[] = fresh.data()?.memberIds ?? [];
     if (memberIds.includes(uid)) return;
     if (fresh.data()?.archived === true) {
-      throw new HttpsError("failed-precondition", "This group has been closed.");
+      throw new HttpsError("failed-precondition", "This group has been closed.", { reason: "group_closed" });
     }
     if (memberIds.length >= MAX_MEMBERS_PER_GROUP) {
-      throw new HttpsError("resource-exhausted", `This group is full (${MAX_MEMBERS_PER_GROUP} members).`);
+      throw new HttpsError("resource-exhausted", `This group is full (${MAX_MEMBERS_PER_GROUP} members).`,
+        { reason: "group_full", limit: MAX_MEMBERS_PER_GROUP });
     }
     tx.update(householdRef, { memberIds: FieldValue.arrayUnion(uid) });
     tx.set(householdRef.collection("members").doc(uid), { displayName, joinedAt: Date.now() }, { merge: true });
   });
 
   return { householdId: householdRef.id };
+});
+
+/**
+ * Gives a group a new invite code, for when the old one was shared too widely.
+ * The old code and link stop working; people already in the group stay.
+ * Creator only, like closing the group.
+ *
+ * data: { householdId }
+ */
+export const newInviteCode = onCall(callableOptions, async (request) => {
+  const uid = requireUid(request);
+  const householdId = String(request.data?.householdId ?? "");
+  if (!householdId) throw new HttpsError("invalid-argument", "Missing householdId.");
+
+  const ref = db.collection("households").doc(householdId);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError("not-found", "That group no longer exists.", { reason: "group_gone" });
+  if (snap.data()?.createdBy !== uid) {
+    throw new HttpsError("permission-denied", "Only the group's creator can change the invite code.");
+  }
+  if (snap.data()?.archived === true) {
+    throw new HttpsError("failed-precondition", "This group has been closed.", { reason: "group_closed" });
+  }
+
+  const inviteCode = await uniqueInviteCode();
+  await ref.update({ inviteCode });
+  return { inviteCode };
 });
 
 /**
@@ -244,41 +327,48 @@ export async function leaveGroup(
   householdId: string
 ): Promise<{ left: boolean; deleted: boolean }> {
   const householdRef = db.collection("households").doc(householdId);
-  const snap = await householdRef.get();
-  const memberIds: string[] = snap.data()?.memberIds ?? [];
 
-  if (!snap.exists || !memberIds.includes(uid)) {
-    // Not a member (or already gone): nothing to do
-    return { left: false, deleted: false };
-  }
+  // Everything is decided inside one transaction: if the last two members
+  // leave at the same moment, one of the two runs is retried with fresh data
+  // and sees it's the last one out, so no group is left with nobody in it.
+  const outcome = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(householdRef);
+    const memberIds: string[] = snap.data()?.memberIds ?? [];
+    if (!snap.exists || !memberIds.includes(uid)) {
+      // Not a member (or already gone): nothing to do
+      return { left: false, lastOut: false, wasCreator: false, newOwner: null as string | null };
+    }
+    const wasCreator = snap.data()?.createdBy === uid;
+    const others = memberIds.filter((id) => id !== uid);
 
-  const wasCreator = snap.data()?.createdBy === uid;
+    let newOwner: string | null = null;
+    if (wasCreator && others.length > 0) {
+      // The member who joined earliest takes over
+      const members = await tx.get(householdRef.collection("members").orderBy("joinedAt"));
+      newOwner = members.docs.map((d) => d.id).find((id) => others.includes(id)) ?? others[0];
+    }
 
-  if (memberIds.length <= 1) {
-    // Last one out turns off the lights
-    await db.recursiveDelete(householdRef);
-    if (wasCreator) await applyEntitlement(uid);
-    return { left: true, deleted: true };
-  }
-
-  let newOwner: string | null = null;
-  if (wasCreator) {
-    const members = await householdRef.collection("members").orderBy("joinedAt").get();
-    newOwner = members.docs.map((d) => d.id).find((id) => id !== uid && memberIds.includes(id))
-      ?? memberIds.find((id) => id !== uid)
-      ?? null;
-  }
-
-  await db.runTransaction(async (tx) => {
     const update: Record<string, unknown> = { memberIds: FieldValue.arrayRemove(uid) };
     if (newOwner) update.createdBy = newOwner;
     tx.update(householdRef, update);
     tx.delete(householdRef.collection("members").doc(uid));
+    return { left: true, lastOut: others.length === 0, wasCreator, newOwner };
   });
 
-  if (newOwner) {
+  if (!outcome.left) return { left: false, deleted: false };
+
+  if (outcome.lastOut) {
+    // Last one out turns off the lights. Done after the transaction (a recursive
+    // delete can't run inside one); the group is already empty, so nobody else
+    // can be affected by it.
+    await db.recursiveDelete(householdRef);
+    if (outcome.wasCreator) await applyEntitlement(uid);
+    return { left: true, deleted: true };
+  }
+
+  if (outcome.newOwner) {
     // The group now counts toward the new owner's plan, and no longer the old one's
-    await Promise.all([applyEntitlement(newOwner), applyEntitlement(uid)]);
+    await Promise.all([applyEntitlement(outcome.newOwner), applyEntitlement(uid)]);
   }
 
   return { left: true, deleted: false };
@@ -318,13 +408,29 @@ export const claimGuest = onCall(callableOptions, async (request) => {
     throw new HttpsError("permission-denied", "You're not in this group.");
   }
   if (groupSnap.data()?.archived === true || groupSnap.data()?.locked === true) {
-    throw new HttpsError("failed-precondition", "This group is read-only.");
+    throw new HttpsError("failed-precondition", "This group is read-only.", { reason: "group_closed" });
   }
   if (!guestSnap.exists || guestSnap.data()?.guest !== true) {
-    throw new HttpsError("not-found", "That person is no longer in the group.");
+    throw new HttpsError("not-found", "That person is no longer in the group.", { reason: "guest_gone" });
   }
   const myName = String(meSnap.data()?.displayName ?? "");
 
+  let merged = await moveGuestEntries(group, guestId, uid, myName);
+  await group.collection("members").doc(guestId).delete();
+  // Someone may have added an expense with the guest while the first pass ran.
+  // Once the guest is gone nobody can pick them any more, so one more pass
+  // catches those, instead of leaving them on a person who no longer exists.
+  merged += await moveGuestEntries(group, guestId, uid, myName);
+  return { merged };
+});
+
+/** Moves everything [guestId] paid, received or shared over to [uid]. Returns how many entries changed. */
+async function moveGuestEntries(
+  group: FirebaseFirestore.DocumentReference,
+  guestId: string,
+  uid: string,
+  myName: string
+): Promise<number> {
   const expenses = group.collection("expenses");
   const recurring = group.collection("recurring");
   const [paid, received, shared, recurringPaid] = await Promise.all([
@@ -358,6 +464,5 @@ export const claimGuest = onCall(callableOptions, async (request) => {
     for (const { ref, data } of all.slice(i, i + 450)) batch.update(ref, data);
     await batch.commit();
   }
-  await group.collection("members").doc(guestId).delete();
-  return { merged: all.length };
-});
+  return all.length;
+}

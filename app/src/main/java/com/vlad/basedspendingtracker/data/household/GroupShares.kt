@@ -1,6 +1,7 @@
 package com.vlad.basedspendingtracker.data.household
 
 import android.content.Context
+import androidx.core.content.edit
 import com.vlad.basedspendingtracker.data.rates.CurrencyCodes
 import com.vlad.basedspendingtracker.data.rates.ExchangeRates
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -183,18 +184,20 @@ class GroupShareTracker(private val repository: HouseholdRepository = HouseholdR
 object GroupShareCache {
     private const val PREFS = "group_shares"
 
+    // Whole cents in a Long: a Float loses cents on large totals (1,234,567.89 pesos)
     fun get(context: Context, year: Int, month: Int): Double =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getFloat(key(year, month), 0f).toDouble()
+            .getLong(key(year, month), 0L) / 100.0
 
     /** True when the saved value changed (so the widget is worth refreshing). */
     fun put(context: Context, year: Int, month: Int, total: Double): Boolean {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val old = prefs.getFloat(key(year, month), 0f)
-        if (old == total.toFloat()) return false
-        prefs.edit().putFloat(key(year, month), total.toFloat()).apply()
+        val cents = Math.round(total * 100)
+        if (prefs.contains(key(year, month)) && prefs.getLong(key(year, month), 0L) == cents) return false
+        prefs.edit { putLong(key(year, month), cents) }
         return true
     }
 
-    private fun key(year: Int, month: Int) = "total_${HouseholdRepository.budgetDocId(year, month)}"
+    // New key name: the old "total_" ones held Floats (reading those as Long would throw)
+    private fun key(year: Int, month: Int) = "cents_${HouseholdRepository.budgetDocId(year, month)}"
 }

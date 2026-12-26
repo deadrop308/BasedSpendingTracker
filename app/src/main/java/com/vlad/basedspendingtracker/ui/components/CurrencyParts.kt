@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -76,8 +78,23 @@ class ForeignCurrencyState {
         code?.let { c -> rate?.let { ForeignAmount(signedValue, c, it) } }
 }
 
+// What the user picked or typed survives rotation and dark mode switching
+private val ForeignCurrencySaver = listSaver<ForeignCurrencyState, Any?>(
+    save = { listOf(it.code, it.rateText, it.rateDate, it.editing, it.keepSavedRate) },
+    restore = { saved ->
+        ForeignCurrencyState().apply {
+            code = saved[0] as String?
+            rateText = saved[1] as String
+            rateDate = saved[2] as String?
+            editing = saved[3] as Boolean
+            keepSavedRate = saved[4] as Boolean
+        }
+    }
+)
+
 @Composable
-fun rememberForeignCurrencyState(): ForeignCurrencyState = remember { ForeignCurrencyState() }
+fun rememberForeignCurrencyState(): ForeignCurrencyState =
+    rememberSaveable(saver = ForeignCurrencySaver) { ForeignCurrencyState() }
 
 /**
  * Amount field with a currency button beside it. Picking another currency
