@@ -856,10 +856,19 @@ class HouseholdRepository(
             monthlyLimit = previous?.monthlyLimit ?: 0.0,
             currencySymbol = previous?.currencySymbol ?: fallbackCurrency
         )
-        db.runTransaction { tx ->
-            if (!tx.get(targetRef).exists()) tx.set(targetRef, newBudget)
-        }.await()
-        return true
+        return try {
+            db.runTransaction { tx ->
+                if (!tx.get(targetRef).exists()) tx.set(targetRef, newBudget)
+            }.await()
+            true
+        } catch (e: Exception) {
+            // Transactions need the server. If the connection drops here, report
+            // "couldn't tell" like the checks above, instead of failing the caller
+            // (writeBudgetField still saves its change with a merge write).
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            Log.w(TAG, "Creating budget $targetId failed", e)
+            false
+        }
     }
 
     suspend fun updateBudgetLimit(householdId: String, year: Int, month: Int, newLimit: Double) =

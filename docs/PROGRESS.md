@@ -38,6 +38,7 @@ Last updated: 2026-12-25
 
 ## Recent fixes
 
+- 2026-12-26: Creating a month's group budget in a transaction could throw if the connection dropped mid-way, failing the whole currency or budget change. It now reports "couldn't tell" and the merge write still saves the change.
 - 2026-12-26 (audit H1): Onboarding saved the phone's currency symbol, which is a plain "$" for the Mexican, Argentine, Colombian, Chilean, Canadian, Australian and other dollars, so conversions treated it as US dollars. Onboarding now saves an unambiguous symbol ("MX$", "CA$"...). Existing budgets that say "$" on such a phone get a one-time "Confirm your currency" question (`DollarCurrencyCheck`). Groups already created in "$" keep it; their creator can change it in group settings.
 - 2026-12-26 (audit H2): After 2+ days away, the personal recurring catch-up could leave out today (it compared timestamps a few milliseconds apart) and still mark today as checked, so that day's payment was never added. `LastCheckManager` now works on whole days (`LocalDate`) and marks the last day it actually processed. Unit tests in `LastCheckManagerTest`.
 - 2026-12-26 (audit H3): Editing a group expense (even just the notes) dropped people who had left the group from its split, moving their share onto everyone else. The form now keeps them in the split and says so under the split selector.
